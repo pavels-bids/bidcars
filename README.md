@@ -37,7 +37,7 @@ Submitting the search card fires a `bidcars:search` event on the form with the c
 
 ```js
 document.getElementById('search').addEventListener('bidcars:search', function (e) {
-  // e.detail = { type, make, model, from, to, vin, copart, iaai, archived }
+  // e.detail = { type, make, model, generation, from, to, vin, copart, iaai, archived }
 });
 ```
 

@@ -47,7 +47,7 @@
   if (form) initSearch(form);
 
   function initSearch(form) {
-    var state = { type: 'auto', open: null, moreOpen: false, make: null, model: null, from: null, to: null, q: '', mq: '', recent: DATA.RECENT.slice() };
+    var state = { type: 'auto', open: null, moreOpen: false, make: null, model: null, from: null, to: null, gen: null, q: '', mq: '', recent: DATA.RECENT.slice() };
     var tabsEl = $('#type-tabs', form);
     var recentEl = $('#recent', form);
     var ctaEl = $('#search-cta', form);
@@ -101,7 +101,7 @@
       };
       set('make', state.make || 'All makes', !!state.make);
       set('model', state.model || (state.make ? 'All models' : 'Any model'), !!state.model);
-      set('year', yearsLabel(state.from, state.to, 'Any year'), hasYear);
+      set('year', yearValue('Any year'), hasYear);
       ctaEl.textContent = (state.make || hasYear) ? 'Show vehicles' : 'Show ' + DATA.TOTAL + ' vehicles';
     }
 
@@ -119,9 +119,9 @@
     Object.keys(fields).forEach(function (key) {
       fields[key].btn.addEventListener('click', function () { openPanel(key); });
       fields[key].clear.addEventListener('click', function () {
-        if (key === 'make') { state.make = null; state.model = null; }
-        if (key === 'model') state.model = null;
-        if (key === 'year') { state.from = null; state.to = null; }
+        if (key === 'make') { state.make = null; state.model = null; state.gen = null; }
+        if (key === 'model') { state.model = null; state.gen = null; }
+        if (key === 'year') { state.from = null; state.to = null; state.gen = null; }
         renderFields(); renderPanels(true);
       });
     });
@@ -178,6 +178,21 @@
 
     var PRESETS = [['2024 and newer', 2024, null], ['2020 – 2023', 2020, 2023], ['2015 – 2019', 2015, 2019], ['Classics · before 1980', null, 1979]];
 
+    /* generations of the chosen make and model, or [] */
+    function generations() {
+      var byMake = DATA.GENERATIONS && DATA.GENERATIONS[state.make];
+      return (state.model && byMake && byMake[state.model]) || [];
+    }
+    /* a hand-picked year range keeps the generation only while it stays inside it */
+    function syncGen() {
+      var g = generations().filter(function (x) { return x[0] === state.gen; })[0];
+      if (!g || !state.from || !state.to || state.from < g[1] || state.to > g[2]) state.gen = null;
+    }
+    function yearValue(empty) {
+      var years = yearsLabel(state.from, state.to, empty);
+      return state.gen ? years + ' · ' + state.gen : years;
+    }
+
     function panelHtml(key) {
       if (key === 'make') {
         return '<div class="panel__head"><label class="panel__search">' + SEARCH_ICON + '<input type="text" data-q aria-label="Search makes" placeholder="Search among ' + DATA.MAKES.length + ' makes" value="' + esc(state.q) + '"></label></div>' +
@@ -194,11 +209,17 @@
           '<label class="panel__search">' + SEARCH_ICON + '<input type="text" data-mq aria-label="Search models" placeholder="Search ' + esc(state.make) + ' models" value="' + esc(state.mq) + '"></label></div>' +
           '<div class="panel__body" data-body>' + modelBody() + '</div>';
       }
-      return '<div class="panel__head"><div><div class="panel__title">Quick pick</div><div class="pills">' + PRESETS.map(function (p, i) {
-        return '<button type="button" class="pill" data-preset="' + i + '" aria-pressed="' + (state.from === p[1] && state.to === p[2]) + '">' + esc(p[0]) + '</button>';
-      }).join('') + '</div></div></div>' +
+      var gens = generations();
+      var quick = gens.length
+        ? '<div class="panel__title">' + esc(state.make + ' ' + state.model) + ' generations</div><div class="pills">' + gens.map(function (g, i) {
+            return '<button type="button" class="pill pill--gen" data-gen="' + i + '" aria-pressed="' + (state.gen === g[0]) + '">' + esc(g[0]) + '<small>' + g[1] + ' – ' + g[2] + '</small></button>';
+          }).join('') + '</div>'
+        : '<div class="panel__title">Quick pick</div><div class="pills">' + PRESETS.map(function (p, i) {
+            return '<button type="button" class="pill" data-preset="' + i + '" aria-pressed="' + (state.from === p[1] && state.to === p[2]) + '">' + esc(p[0]) + '</button>';
+          }).join('') + '</div>';
+      return '<div class="panel__head"><div>' + quick + '</div></div>' +
         '<div class="years"><div><h3>From</h3><div class="years__list">' + yearList('from') + '</div></div><div><h3>To</h3><div class="years__list">' + yearList('to') + '</div></div></div>' +
-        '<div class="panel__foot"><button type="button" class="btn btn--quiet" data-reset>Reset</button><button type="button" class="btn btn--primary" data-apply>Apply · ' + esc(yearsLabel(state.from, state.to, 'Any year')) + '</button></div>';
+        '<div class="panel__foot"><button type="button" class="btn btn--quiet" data-reset>Reset</button><button type="button" class="btn btn--primary" data-apply>Apply · ' + esc(yearValue('Any year')) + '</button></div>';
     }
 
     /* full = rebuild the open panel; otherwise only refresh its scrolling body so typing keeps focus */
@@ -231,13 +252,18 @@
     form.addEventListener('click', function (e) {
       var b = e.target.closest('.panel button');
       if (!b) return;
-      if (b.hasAttribute('data-make')) { state.make = b.getAttribute('data-make'); state.model = null; state.open = 'model'; state.q = ''; state.mq = ''; }
-      else if (b.hasAttribute('data-model')) { state.model = b.getAttribute('data-model') || null; state.open = 'year'; state.mq = ''; }
+      if (b.hasAttribute('data-make')) { state.make = b.getAttribute('data-make'); state.model = null; state.gen = null; state.open = 'model'; state.q = ''; state.mq = ''; }
+      else if (b.hasAttribute('data-model')) { var picked = b.getAttribute('data-model') || null; if (picked !== state.model) state.gen = null; state.model = picked; state.open = 'year'; state.mq = ''; }
       else if (b.hasAttribute('data-change-make')) { state.open = 'make'; state.q = ''; }
-      else if (b.hasAttribute('data-from')) { state.from = +b.getAttribute('data-from'); if (state.to && state.to < state.from) state.to = null; }
-      else if (b.hasAttribute('data-to')) { state.to = +b.getAttribute('data-to'); if (state.from && state.from > state.to) state.from = null; }
-      else if (b.hasAttribute('data-preset')) { var p = PRESETS[+b.getAttribute('data-preset')]; state.from = p[1]; state.to = p[2]; }
-      else if (b.hasAttribute('data-reset')) { state.from = null; state.to = null; }
+      else if (b.hasAttribute('data-from')) { state.from = +b.getAttribute('data-from'); if (state.to && state.to < state.from) state.to = null; syncGen(); }
+      else if (b.hasAttribute('data-to')) { state.to = +b.getAttribute('data-to'); if (state.from && state.from > state.to) state.from = null; syncGen(); }
+      else if (b.hasAttribute('data-preset')) { var p = PRESETS[+b.getAttribute('data-preset')]; state.from = p[1]; state.to = p[2]; state.gen = null; }
+      else if (b.hasAttribute('data-gen')) {
+        var g = generations()[+b.getAttribute('data-gen')];
+        if (state.gen === g[0]) { state.gen = null; state.from = null; state.to = null; }
+        else { state.gen = g[0]; state.from = g[1]; state.to = g[2]; }
+      }
+      else if (b.hasAttribute('data-reset')) { state.from = null; state.to = null; state.gen = null; }
       else if (b.hasAttribute('data-apply')) { state.open = null; }
       else return;
       /* a different panel may be opening: hide all first so it animates in */
@@ -250,7 +276,7 @@
       if (!state.recent.length) { recentEl.innerHTML = '<span class="recent__empty">Searches you run will show up here.</span>'; return; }
       recentEl.innerHTML = state.recent.slice(0, 8).map(function (r, i) {
         return '<button type="button" class="chip" data-recent="' + i + '">' + makeLogo(r.make, 26) + esc(r.make + (r.model ? ' ' + r.model : '')) +
-          '<small>' + esc(yearsLabel(r.from, r.to, 'All years')) + '</small></button>';
+          '<small>' + esc(yearsLabel(r.from, r.to, 'All years') + (r.gen ? ' · ' + r.gen : '')) + '</small></button>';
       }).join('');
     }
 
@@ -277,7 +303,7 @@
       var chip = e.target.closest('[data-recent]');
       if (!chip || dragMoved) return;
       var r = state.recent[+chip.getAttribute('data-recent')];
-      state.make = r.make; state.model = r.model; state.from = r.from; state.to = r.to; state.open = null;
+      state.make = r.make; state.model = r.model; state.from = r.from; state.to = r.to; state.gen = r.gen || null; state.open = null;
       renderFields(); renderPanels(true);
     });
 
@@ -287,14 +313,14 @@
       var vin = form.elements.vin.value.trim();
       if (!state.make && !vin) { if (state.open !== 'make') openPanel('make'); return; }
       if (state.make) {
-        var same = function (r) { return r.make === state.make && r.model === state.model && r.from === state.from && r.to === state.to; };
-        state.recent = [{ make: state.make, model: state.model, from: state.from, to: state.to }].concat(state.recent.filter(function (r) { return !same(r); })).slice(0, 8);
+        var same = function (r) { return r.make === state.make && r.model === state.model && r.from === state.from && r.to === state.to && (r.gen || null) === state.gen; };
+        state.recent = [{ make: state.make, model: state.model, from: state.from, to: state.to, gen: state.gen }].concat(state.recent.filter(function (r) { return !same(r); })).slice(0, 8);
         renderRecent(); recentEl.scrollLeft = 0;
       }
       closePanel();
       form.dispatchEvent(new CustomEvent('bidcars:search', {
         bubbles: true,
-        detail: { type: state.type, make: state.make, model: state.model, from: state.from, to: state.to, vin: vin, copart: form.elements.copart.checked, iaai: form.elements.iaai.checked, archived: form.elements.archived.checked }
+        detail: { type: state.type, make: state.make, model: state.model, generation: state.gen, from: state.from, to: state.to, vin: vin, copart: form.elements.copart.checked, iaai: form.elements.iaai.checked, archived: form.elements.archived.checked }
       }));
     });
 

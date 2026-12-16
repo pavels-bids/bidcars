@@ -187,6 +187,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .option--make { min-height: 46px; }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .pill { height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--line-2); background: #fff; color: var(--ink); font-size: 15px; transition: border-color .16s ease, background-color .16s ease; }
+.pill--gen { display: inline-flex; align-items: center; gap: 8px; }
+.pill--gen small { font-size: 13px; color: var(--muted); }
+.pill--gen[aria-pressed="true"] small { color: inherit; opacity: .8; }
 .pill:hover { border-color: #9CCFF7; }
 .pill[aria-pressed="true"] { border: 1.5px solid var(--accent); background: var(--accent-soft); color: #0B5A99; }
 .panel__empty { padding: 20px 0; text-align: center; color: var(--muted); font-size: 15px; }

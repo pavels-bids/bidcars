@@ -73,8 +73,20 @@ window.BIDCARS_DATA = (function () {
   var VEHICLE_TYPES = [['auto', 'Automobile'], ['moto', 'Motorcycle'], ['atv', 'ATV']];
   var MORE_TYPES = [['personal-watercraft', 'Personal Watercraft'], ['snowmobile', 'Snowmobile'], ['boat', 'Boat'], ['trailer', 'Trailer'], ['travel-trailer', 'Travel Trailer'], ['motor-home', 'Motor Home'], ['emergency-equipment', 'Emergency Equipment'], ['heavy-equipment', 'Heavy Equipment'], ['farm-equipment', 'Farm Equipment'], ['forestry-equipment', 'Forestry Equipment'], ['bus', 'Bus'], ['truck', 'Truck']];
 
+  /* Generations per make and model: [name, first year, last year]. Models without an entry
+     fall back to the generic year quick picks. */
+  var GENERATIONS = {
+    'BMW': {
+      'M3': [['E30', 1986, 1991], ['E36', 1992, 1999], ['E46', 2000, 2006], ['E90, E91, E92, E93', 2008, 2013], ['F30, F31, F80', 2015, 2018], ['G20, G21', 2021, 2025], ['Following', 2026, 2026]],
+      'X5': [['E53', 2000, 2006], ['E70', 2007, 2013], ['F15', 2014, 2018], ['G05', 2019, 2026]]
+    },
+    'Porsche': { '911': [['996', 1999, 2004], ['997', 2005, 2012], ['991', 2012, 2019], ['992', 2020, 2026]] },
+    'Ford': { 'Mustang': [['SN95', 1994, 2004], ['S197', 2005, 2014], ['S550', 2015, 2023], ['S650', 2024, 2026]] },
+    'Land Rover': { 'Range Rover Sport': [['L320', 2005, 2013], ['L494', 2014, 2022], ['L461', 2023, 2026]] }
+  };
+
   var RECENT = [
-    { make: 'Porsche', model: '911', from: 2018, to: 2024 },
+    { make: 'Porsche', model: '911', from: 2012, to: 2019, gen: '991' },
     { make: 'BMW', model: 'X5', from: 2019, to: 2023 },
     { make: 'Land Rover', model: 'Range Rover Sport', from: 2020, to: null },
     { make: 'Ford', model: 'Mustang', from: 2015, to: 2020 }
@@ -117,5 +129,5 @@ window.BIDCARS_DATA = (function () {
     { id: 'buynow', title: 'Buy Now Inventory', count: '36 023', lots: ['monte', 'mclaren', 'flhx', 'm3', 'urus', 'flsl'] }
   ];
 
-  return { TOTAL: '129 376', MAKE_LOGO_BASE: MAKE_LOGO_BASE, MAKE_LOGOS: MAKE_LOGOS, MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
+  return { TOTAL: '129 376', MAKE_LOGO_BASE: MAKE_LOGO_BASE, MAKE_LOGOS: MAKE_LOGOS, MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, GENERATIONS: GENERATIONS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
 })();
