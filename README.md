@@ -19,7 +19,7 @@ python3 -m http.server 8000
 | `css/styles.css` | All styles. Design tokens are at the top; breakpoints at 1240px and 760px |
 | `js/data.js` | Demo data: makes, models, vehicle types, recent searches, lots, sections |
 | `js/app.js` | Search card and lot carousel behaviour |
-| `assets/hero.mp4`, `assets/hero-poster.jpg` | Hero background video (3360×1440, H.264, no audio) and its first frame |
+| `assets/hero-poster.jpg` | First frame of the hero video, shown while it loads. The video itself (3360×1440, 129 MB) is served from Cloudflare R2; its URL is the `<source>` in `index.html` |
 | `assets/lots/<folder>/1.jpg …` | Lot photos |
 | `assets/makes/<slug>.png` | Make logos (optional) |
 | `assets/logo.svg` | Header logo |
