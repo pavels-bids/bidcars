@@ -1,0 +1,467 @@
+/* BidCars home page behaviour: vehicle search card and lot carousels. No dependencies. */
+(function () {
+  'use strict';
+
+  var DATA = window.BIDCARS_DATA;
+  if (!DATA) return;
+
+  /* ---------- helpers ---------- */
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  };
+  var slug = function (s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+  var initials = function (s) { return String(s).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase(); };
+  var icon = function (paths, cls) {
+    return '<svg aria-hidden="true" viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + '>' + paths + '</svg>';
+  };
+
+  /* A make logo with an initials fallback. Drop files into assets/makes/<slug>.png to show real logos. */
+  var makeLogo = function (name, size) {
+    return '<span class="make-logo make-logo--' + size + '" aria-hidden="true">' + esc(initials(name)) +
+      '<img data-optional src="assets/makes/' + slug(name) + '.png" alt="" loading="lazy"></span>';
+  };
+
+  /* Optional images remove themselves when the file is missing, revealing the fallback underneath. */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.hasAttribute('data-optional')) t.remove();
+  }, true);
+
+  var yearsLabel = function (from, to, empty) {
+    if (from && to) return from === to ? String(from) : from + ' – ' + to;
+    if (from) return from + ' and newer';
+    if (to) return 'Up to ' + to;
+    return empty;
+  };
+
+  /* =====================================================================
+     Search card
+     ===================================================================== */
+  var form = $('#search');
+  if (form) initSearch(form);
+
+  function initSearch(form) {
+    var state = { type: 'auto', open: null, moreOpen: false, make: null, model: null, from: null, to: null, q: '', mq: '', recent: DATA.RECENT.slice() };
+    var tabsEl = $('#type-tabs', form);
+    var recentEl = $('#recent', form);
+    var ctaEl = $('#search-cta', form);
+    var fields = {};
+    $$('.field[data-field]', form).forEach(function (el) {
+      fields[el.getAttribute('data-field')] = { root: el, btn: $('.field__btn', el), value: $('.field__value', el), clear: $('.field__clear', el), panel: $('.panel', el) };
+    });
+
+    var TYPE_ICONS = {
+      auto: '<path d="M3 16v-3.500l2.2-4.600A2 2 0 0 1 7 7h10a2 2 0 0 1 1.8 1.100L21 12.500V16"/><path d="M3 13h18"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
+      moto: '<circle cx="5.5" cy="16" r="3"/><circle cx="18.5" cy="16" r="3"/><path d="M5.5 16l4-6h5l4 6"/><path d="M14 6h3l1.5 4"/>',
+      atv: '<circle cx="6" cy="16.5" r="2.5"/><circle cx="18" cy="16.5" r="2.5"/><path d="M3.5 13h17M7 13l2-4h6l2 4M11 9V6h3"/>',
+      more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'
+    };
+
+    /* ----- vehicle type tabs and the More menu ----- */
+    function renderTabs() {
+      var moreSel = DATA.MORE_TYPES.filter(function (m) { return m[0] === state.type; })[0];
+      var html = DATA.VEHICLE_TYPES.map(function (t) {
+        return '<button type="button" class="tab" data-type="' + t[0] + '" aria-pressed="' + (state.type === t[0]) + '">' + icon(TYPE_ICONS[t[0]]) + esc(t[1]) + '</button>';
+      }).join('');
+      html += '<div class="more"><button type="button" class="tab" data-more aria-haspopup="true" aria-expanded="' + state.moreOpen + '" aria-pressed="' + !!moreSel + '">' +
+        icon(TYPE_ICONS.more) + esc(moreSel ? moreSel[1] : 'More') + icon('<path d="M6 9l6 6 6-6"/>', 'tab__chev') + '</button>';
+      if (state.moreOpen) {
+        html += '<div class="menu pop" role="group" aria-label="More vehicle types">' + DATA.MORE_TYPES.map(function (m) {
+          return '<button type="button" class="option" data-type="' + m[0] + '" aria-pressed="' + (state.type === m[0]) + '">' + esc(m[1]) + '</button>';
+        }).join('') + '</div>';
+      }
+      tabsEl.innerHTML = html + '</div>';
+    }
+
+    tabsEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.hasAttribute('data-more')) { state.moreOpen = !state.moreOpen; closePanel(); }
+      else { state.type = btn.getAttribute('data-type'); state.moreOpen = false; }
+      renderTabs();
+      if (state.moreOpen) { var first = $('.menu .option', tabsEl); if (first) first.focus(); }
+    });
+
+    /* ----- field buttons ----- */
+    function renderFields() {
+      var hasYear = !!(state.from || state.to);
+      var set = function (key, text, filled) {
+        var f = fields[key];
+        f.value.textContent = text;
+        f.value.setAttribute('data-empty', String(!filled));
+        f.clear.hidden = !filled;
+        f.root.classList.toggle('is-filled', filled);
+        f.btn.setAttribute('aria-expanded', String(state.open === key));
+      };
+      set('make', state.make || 'All makes', !!state.make);
+      set('model', state.model || (state.make ? 'All models' : 'Any model'), !!state.model);
+      set('year', yearsLabel(state.from, state.to, 'Any year'), hasYear);
+      ctaEl.textContent = (state.make || hasYear) ? 'Show vehicles' : 'Show ' + DATA.TOTAL + ' vehicles';
+    }
+
+    function openPanel(key) {
+      state.open = state.open === key ? null : key;
+      state.q = ''; state.mq = ''; state.moreOpen = false;
+      renderTabs(); renderFields(); renderPanels(true);
+    }
+    function closePanel() {
+      if (!state.open) return;
+      state.open = null;
+      renderFields(); renderPanels(true);
+    }
+
+    Object.keys(fields).forEach(function (key) {
+      fields[key].btn.addEventListener('click', function () { openPanel(key); });
+      fields[key].clear.addEventListener('click', function () {
+        if (key === 'make') { state.make = null; state.model = null; }
+        if (key === 'model') state.model = null;
+        if (key === 'year') { state.from = null; state.to = null; }
+        renderFields(); renderPanels(true);
+      });
+    });
+
+    /* ----- panels ----- */
+    var SEARCH_ICON = icon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>');
+
+    function makeOption(name) {
+      return '<button type="button" class="option option--make" data-make="' + esc(name) + '" aria-pressed="' + (state.make === name) + '">' + makeLogo(name, 28) + '<span>' + esc(name) + '</span></button>';
+    }
+
+    function makeBody() {
+      var q = state.q.trim().toLowerCase();
+      if (q) {
+        var hits = DATA.MAKES.filter(function (n) { return n.toLowerCase().indexOf(q) !== -1; });
+        if (!hits.length) return '<p class="panel__empty">No makes match “' + esc(state.q) + '”. Try the VIN or lot search instead.</p>';
+        return '<div><div class="panel__title">' + hits.length + (hits.length === 1 ? ' make matches' : ' makes match') + '</div><div class="list-3">' + hits.map(makeOption).join('') + '</div></div>';
+      }
+      var groups = {};
+      DATA.MAKES.forEach(function (n) { var k = n[0].toUpperCase(); (groups[k] = groups[k] || []).push(n); });
+      return '<div><div class="panel__title">Popular brands</div><div class="tiles">' + DATA.POPULAR.map(function (n) {
+        return '<button type="button" class="tile" data-make="' + esc(n) + '" aria-pressed="' + (state.make === n) + '">' + makeLogo(n, 40) + '<span>' + esc(n) + '</span></button>';
+      }).join('') + '</div></div><div><div class="panel__title">All makes A–Z</div>' + Object.keys(groups).sort().map(function (k) {
+        return '<div class="az-group"><span class="az-group__letter">' + k + '</span><div class="az-group__items">' + groups[k].map(makeOption).join('') + '</div></div>';
+      }).join('') + '</div>';
+    }
+
+    function modelBody() {
+      var md = DATA.MODELS[state.make];
+      var mq = state.mq.trim().toLowerCase();
+      var html = '';
+      if (md && !mq) {
+        html += '<div><div class="panel__title">Most searched</div><div class="pills">' + md.pop.map(function (m) {
+          return '<button type="button" class="pill" data-model="' + esc(m) + '" aria-pressed="' + (state.model === m) + '">' + esc(m) + '</button>';
+        }).join('') + '</div></div>';
+      }
+      var names = md ? md.all.filter(function (m) { return m.toLowerCase().indexOf(mq) !== -1; }) : [];
+      html += '<div><div class="panel__title">All models</div><div class="list-2">';
+      if (!mq) html += '<button type="button" class="option" data-model="" aria-pressed="' + (state.model === null) + '">All ' + esc(state.make) + ' models</button>';
+      html += names.map(function (m) {
+        return '<button type="button" class="option" data-model="' + esc(m) + '" aria-pressed="' + (state.model === m) + '">' + esc(m) + '</button>';
+      }).join('') + '</div>';
+      if (!md) html += '<p class="panel__empty">The model list for ' + esc(state.make) + ' loads from the catalog.</p>';
+      else if (!names.length) html += '<p class="panel__empty">No models match “' + esc(state.mq) + '”.</p>';
+      return html + '</div>';
+    }
+
+    function yearList(kind) {
+      var cur = kind === 'from' ? state.from : state.to;
+      var out = '';
+      for (var y = 2027; y >= 1960; y--) out += '<button type="button" class="option" data-' + kind + '="' + y + '" aria-pressed="' + (cur === y) + '">' + y + '</button>';
+      return out;
+    }
+
+    var PRESETS = [['2024 and newer', 2024, null], ['2020 – 2023', 2020, 2023], ['2015 – 2019', 2015, 2019], ['Classics · before 1980', null, 1979]];
+
+    function panelHtml(key) {
+      if (key === 'make') {
+        return '<div class="panel__head"><label class="panel__search">' + SEARCH_ICON + '<input type="text" data-q aria-label="Search makes" placeholder="Search among ' + DATA.MAKES.length + ' makes" value="' + esc(state.q) + '"></label></div>' +
+          '<div class="panel__body" data-body>' + makeBody() + '</div>';
+      }
+      if (key === 'model') {
+        if (!state.make) {
+          return '<div class="panel__body"><div><div class="panel__row"><strong>Pick a make first</strong></div><p style="margin-top:4px;font-size:14px;color:var(--muted)">Models are listed per brand. Start with a popular one:</p></div>' +
+            '<div class="tiles tiles--4">' + DATA.POPULAR.slice(0, 8).map(function (n) {
+              return '<button type="button" class="tile" data-make="' + esc(n) + '">' + makeLogo(n, 40) + '<span>' + esc(n) + '</span></button>';
+            }).join('') + '</div></div>';
+        }
+        return '<div class="panel__head"><div class="panel__row">' + makeLogo(state.make, 28) + '<strong>' + esc(state.make) + ' models</strong><button type="button" class="link-btn" data-change-make>Change make</button></div>' +
+          '<label class="panel__search">' + SEARCH_ICON + '<input type="text" data-mq aria-label="Search models" placeholder="Search ' + esc(state.make) + ' models" value="' + esc(state.mq) + '"></label></div>' +
+          '<div class="panel__body" data-body>' + modelBody() + '</div>';
+      }
+      return '<div class="panel__head"><div><div class="panel__title">Quick pick</div><div class="pills">' + PRESETS.map(function (p, i) {
+        return '<button type="button" class="pill" data-preset="' + i + '" aria-pressed="' + (state.from === p[1] && state.to === p[2]) + '">' + esc(p[0]) + '</button>';
+      }).join('') + '</div></div></div>' +
+        '<div class="years"><div><h3>From</h3><div class="years__list">' + yearList('from') + '</div></div><div><h3>To</h3><div class="years__list">' + yearList('to') + '</div></div></div>' +
+        '<div class="panel__foot"><button type="button" class="btn btn--quiet" data-reset>Reset</button><button type="button" class="btn btn--primary" data-apply>Apply · ' + esc(yearsLabel(state.from, state.to, 'Any year')) + '</button></div>';
+    }
+
+    /* full = rebuild the open panel; otherwise only refresh its scrolling body so typing keeps focus */
+    function renderPanels(full) {
+      Object.keys(fields).forEach(function (key) {
+        var p = fields[key].panel;
+        var isOpen = state.open === key;
+        if (!isOpen) { p.hidden = true; p.innerHTML = ''; p.classList.remove('pop'); return; }
+        if (full || p.hidden) {
+          var tops = $$('.years__list', p).map(function (l) { return l.scrollTop; });
+          var wasHidden = p.hidden;
+          p.innerHTML = panelHtml(key);
+          p.hidden = false;
+          if (wasHidden) { p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
+          $$('.years__list', p).forEach(function (l, i) { if (tops[i]) l.scrollTop = tops[i]; });
+          var input = $('input', p);
+          if (input && wasHidden) { try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); } }
+        } else {
+          var body = $('[data-body]', p);
+          if (body) body.innerHTML = key === 'make' ? makeBody() : modelBody();
+        }
+      });
+    }
+
+    form.addEventListener('input', function (e) {
+      if (e.target.hasAttribute('data-q')) { state.q = e.target.value; renderPanels(false); }
+      if (e.target.hasAttribute('data-mq')) { state.mq = e.target.value; renderPanels(false); }
+    });
+
+    form.addEventListener('click', function (e) {
+      var b = e.target.closest('.panel button');
+      if (!b) return;
+      if (b.hasAttribute('data-make')) { state.make = b.getAttribute('data-make'); state.model = null; state.open = 'model'; state.q = ''; state.mq = ''; }
+      else if (b.hasAttribute('data-model')) { state.model = b.getAttribute('data-model') || null; state.open = 'year'; state.mq = ''; }
+      else if (b.hasAttribute('data-change-make')) { state.open = 'make'; state.q = ''; }
+      else if (b.hasAttribute('data-from')) { state.from = +b.getAttribute('data-from'); if (state.to && state.to < state.from) state.to = null; }
+      else if (b.hasAttribute('data-to')) { state.to = +b.getAttribute('data-to'); if (state.from && state.from > state.to) state.from = null; }
+      else if (b.hasAttribute('data-preset')) { var p = PRESETS[+b.getAttribute('data-preset')]; state.from = p[1]; state.to = p[2]; }
+      else if (b.hasAttribute('data-reset')) { state.from = null; state.to = null; }
+      else if (b.hasAttribute('data-apply')) { state.open = null; }
+      else return;
+      /* a different panel may be opening: hide all first so it animates in */
+      Object.keys(fields).forEach(function (k) { if (k !== state.open) fields[k].panel.hidden = true; });
+      renderFields(); renderPanels(true);
+    });
+
+    /* ----- recent searches ----- */
+    function renderRecent() {
+      if (!state.recent.length) { recentEl.innerHTML = '<span class="recent__empty">Searches you run will show up here.</span>'; return; }
+      recentEl.innerHTML = state.recent.slice(0, 8).map(function (r, i) {
+        return '<button type="button" class="chip" data-recent="' + i + '">' + makeLogo(r.make, 26) + esc(r.make + (r.model ? ' ' + r.model : '')) +
+          '<small>' + esc(yearsLabel(r.from, r.to, 'All years')) + '</small></button>';
+      }).join('');
+    }
+
+    var drag = null, dragMoved = false;
+    recentEl.addEventListener('mousedown', function (e) { drag = { x: e.clientX, left: recentEl.scrollLeft }; dragMoved = false; });
+    window.addEventListener('mousemove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 4) { dragMoved = true; recentEl.classList.add('is-dragging'); }
+      recentEl.scrollLeft = drag.left - dx;
+    });
+    window.addEventListener('mouseup', function () {
+      if (!drag) return;
+      drag = null; recentEl.classList.remove('is-dragging');
+      setTimeout(function () { dragMoved = false; }, 0);
+    });
+    recentEl.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      var max = recentEl.scrollWidth - recentEl.clientWidth;
+      var next = Math.max(0, Math.min(max, recentEl.scrollLeft + e.deltaY));
+      if (next !== recentEl.scrollLeft) { recentEl.scrollLeft = next; e.preventDefault(); }
+    }, { passive: false });
+    recentEl.addEventListener('click', function (e) {
+      var chip = e.target.closest('[data-recent]');
+      if (!chip || dragMoved) return;
+      var r = state.recent[+chip.getAttribute('data-recent')];
+      state.make = r.make; state.model = r.model; state.from = r.from; state.to = r.to; state.open = null;
+      renderFields(); renderPanels(true);
+    });
+
+    /* ----- submit, outside click, Escape ----- */
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var vin = form.elements.vin.value.trim();
+      if (!state.make && !vin) { if (state.open !== 'make') openPanel('make'); return; }
+      if (state.make) {
+        var same = function (r) { return r.make === state.make && r.model === state.model && r.from === state.from && r.to === state.to; };
+        state.recent = [{ make: state.make, model: state.model, from: state.from, to: state.to }].concat(state.recent.filter(function (r) { return !same(r); })).slice(0, 8);
+        renderRecent(); recentEl.scrollLeft = 0;
+      }
+      closePanel();
+      form.dispatchEvent(new CustomEvent('bidcars:search', {
+        bubbles: true,
+        detail: { type: state.type, make: state.make, model: state.model, from: state.from, to: state.to, vin: vin, copart: form.elements.copart.checked, iaai: form.elements.iaai.checked, archived: form.elements.archived.checked }
+      }));
+    });
+
+    /* Handlers above may re-render the clicked element, so test the original event path, not the live DOM. */
+    var clickedInside = function (e, selector) {
+      var path = e.composedPath ? e.composedPath() : [e.target];
+      return path.some(function (n) { return n.nodeType === 1 && n.matches(selector); });
+    };
+    document.addEventListener('click', function (e) {
+      if (state.moreOpen && !clickedInside(e, '.more')) { state.moreOpen = false; renderTabs(); }
+      if (state.open && !clickedInside(e, '.field[data-field]')) closePanel();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (state.open) { var btn = fields[state.open].btn; closePanel(); btn.focus(); }
+      else if (state.moreOpen) { state.moreOpen = false; renderTabs(); var m = $('[data-more]', tabsEl); if (m) m.focus(); }
+    });
+
+    renderTabs(); renderFields(); renderRecent();
+  }
+
+  /* =====================================================================
+     Lot sections
+     ===================================================================== */
+  var sectionsEl = $('#lot-sections');
+  if (sectionsEl) initLots(sectionsEl);
+
+  function initLots(root) {
+    var t0 = Date.now();
+    var favs = {};
+    var period = 'today';
+
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var fmt = function (t) {
+      var d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+      return d > 0 ? d + 'd ' + h + 'h ' + pad(m) + 'm' : h + 'h ' + pad(m) + 'm ' + pad(s) + 's';
+    };
+    var leftOf = function (lot) { return lot.left - Math.floor((Date.now() - t0) / 1000); };
+
+    var ICON = {
+      clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>',
+      heart: '<path d="M12 20s-7-4.4-9.2-8.600C1.4 8.6 3 5 6.5 5c2 0 3.3 1.1 4 2.200h3C14.2 6.1 15.5 5 17.5 5 21 5 22.6 8.6 21.2 11.4 19 15.6 12 20 12 20z"/>',
+      prev: '<path d="M15 6l-6 6 6 6"/>', next: '<path d="M9 6l6 6-6 6"/>',
+      pin: '<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',
+      gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>',
+      fuel: '<path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M4 20h11M5 11h9M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+      engine: '<path d="M7 9V6h5v3M4 12v4M4 14h3M7 9h9l3 3v5h-3l-2 2H9l-2-2z"/>',
+      play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+      spin: '<path d="M21 11c0-2.2-4-4-9-4s-9 1.8-9 4 4 4 9 4"/><path d="M10 12l3 3-3 3"/>',
+      car: '<path d="M3 16v-3.500l2.2-4.600A2 2 0 0 1 7 7h10a2 2 0 0 1 1.8 1.100L21 12.500V16"/><path d="M3 13h18"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
+      arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+    };
+
+    function lotCard(lot, sectionId) {
+      var key = sectionId + '|' + lot.id;
+      var sp = lot.title.indexOf(' ');
+      var n = lot.photoCount;
+      var photos = '', dots = '', arrows = '';
+      if (n) {
+        for (var i = 1; i <= n; i++) {
+          photos += '<img src="assets/lots/' + lot.photoDir + '/' + i + '.jpg" alt="' + esc(lot.title) + ', photo ' + i + '" loading="lazy" decoding="async">';
+          dots += '<button type="button" data-photo="' + (i - 1) + '" aria-label="Show photo ' + i + ' of ' + n + '"' + (i === 1 ? ' aria-current="true"' : '') + '></button>';
+        }
+        arrows = '<button type="button" class="lot__arrow lot__arrow--prev" data-step="-1" aria-label="Previous photo of ' + esc(lot.title) + '">' + icon(ICON.prev) + '</button>' +
+          '<button type="button" class="lot__arrow lot__arrow--next" data-step="1" aria-label="Next photo of ' + esc(lot.title) + '">' + icon(ICON.next) + '</button>';
+      } else {
+        photos = '<div class="lot__noimg"><div>' + icon(ICON.car) + 'Photo coming soon</div></div>';
+      }
+      var badges = (lot.video ? '<span>' + icon(ICON.play) + 'Video</span>' : '') + (lot.view360 ? '<span>' + icon(ICON.spin) + '360°</span>' : '');
+      var spec = function (ic, text) { return '<span>' + icon(ICON[ic]) + '<i>' + esc(text) + '</i></span>'; };
+      return '<article class="lot" data-lot="' + lot.id + '" data-key="' + esc(key) + '" data-count="' + n + '" data-index="0">' +
+        '<div class="lot__media"><div class="lot__track">' + photos + '</div>' + arrows +
+        '<span class="lot__timer" data-timer>' + icon(ICON.clock) + '<span></span></span>' +
+        '<button type="button" class="lot__fav" aria-pressed="' + !!favs[key] + '" aria-label="Add ' + esc(lot.title) + ' to watchlist">' + icon(ICON.heart) + '</button>' +
+        (badges ? '<div class="lot__badges">' + badges + '</div>' : '') +
+        (n ? '<div class="lot__dots">' + dots + '</div>' : '') + '</div>' +
+        '<div class="lot__body"><a class="lot__title" href="#"><span>' + esc(lot.title.slice(0, sp)) + '</span> ' + esc(lot.title.slice(sp + 1)) + '</a>' +
+        '<div class="lot__chips" data-chips></div>' +
+        '<div class="lot__specs">' + spec('pin', lot.location) + spec('gauge', lot.odometer) + spec('fuel', lot.fuel) + spec('engine', lot.engine) + '</div>' +
+        '<div class="lot__price" data-price></div></div></article>';
+    }
+
+    function sectionLots(sec) { return (sec.periods ? sec.periods[period] : sec.lots).map(function (id) { return DATA.LOTS[id]; }); }
+
+    function render() {
+      root.innerHTML = DATA.SECTIONS.map(function (sec) {
+        return '<section class="lot-section" data-section="' + sec.id + '" aria-labelledby="sec-' + sec.id + '"><div class="lot-section__head">' +
+          '<h2 id="sec-' + sec.id + '">' + esc(sec.title) + (sec.count ? '<span class="count">' + esc(sec.count) + '</span>' : '') + '</h2>' +
+          (sec.periods ? '<select class="period" aria-label="Period for ' + esc(sec.title) + '"><option value="today">Today</option><option value="week">This week</option></select>' : '') +
+          '<a class="see-all" href="#">See all' + icon(ICON.arrow) + '</a>' +
+          '<div class="rail-nav"><button type="button" data-rail="-1" aria-label="Previous lots in ' + esc(sec.title) + '" disabled>' + icon(ICON.prev) + '</button>' +
+          '<button type="button" data-rail="1" aria-label="Next lots in ' + esc(sec.title) + '">' + icon(ICON.next) + '</button></div></div>' +
+          '<div class="rail" tabindex="0" aria-label="' + esc(sec.title) + ' lots">' + sectionLots(sec).map(function (l) { return lotCard(l, sec.id); }).join('') + '</div></section>';
+      }).join('');
+      $$('.rail', root).forEach(function (rail) { rail.addEventListener('scroll', function () { syncRail(rail); }, { passive: true }); syncRail(rail); });
+      tick();
+    }
+
+    function syncRail(rail) {
+      var nav = $$('[data-rail]', rail.parentNode);
+      nav[0].disabled = rail.scrollLeft <= 2;
+      nav[1].disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
+    }
+
+    /* timers, status chips and prices depend on the time left, so they refresh together */
+    function tick() {
+      $$('.lot', root).forEach(function (card) {
+        var lot = DATA.LOTS[card.getAttribute('data-lot')];
+        var left = leftOf(lot), ended = left <= 0, urgent = !ended && left < 6 * 3600;
+        var timer = $('[data-timer]', card);
+        timer.lastChild.textContent = ended ? 'Auction ended' : (urgent ? 'Ends in ' : '') + fmt(left);
+        timer.classList.toggle('is-urgent', urgent);
+        var stateKey = ended ? 'ended' : 'live';
+        if (card.getAttribute('data-state') === stateKey) return;
+        card.setAttribute('data-state', stateKey);
+        $('[data-chips]', card).innerHTML = '<span class="chip--' + lot.auction.toLowerCase() + '">' + esc(lot.auction) + '</span>' +
+          (ended ? '<span class="chip--ended">Auction finished</span>'
+            : '<span class="chip--damage">' + esc(lot.damage) + '</span><span class="' + (lot.run === 'Run & drive' ? 'chip--run' : 'chip--still') + '">' + esc(lot.run) + '</span>');
+        $('[data-price]', card).innerHTML = '<div><small>' + (ended ? 'Final bid' : 'Current bid') + '</small><b' + (ended ? ' class="is-final"' : '') + '>' + esc(lot.bid) + '</b></div>' +
+          (!ended && lot.buyNow ? '<div><small>Buy now</small><b class="is-buynow">' + esc(lot.buyNow) + '</b></div>' : '');
+      });
+    }
+
+    function showPhoto(card, index) {
+      var n = +card.getAttribute('data-count');
+      if (!n) return;
+      index = (index + n) % n;
+      card.setAttribute('data-index', index);
+      $('.lot__track', card).style.transform = 'translateX(-' + index * 100 + '%)';
+      $$('.lot__dots button', card).forEach(function (d, i) { if (i === index) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    }
+
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      var card = b.closest('.lot');
+      if (b.hasAttribute('data-rail')) {
+        var rail = $('.rail', b.closest('.lot-section'));
+        var first = $('.lot', rail);
+        rail.scrollBy({ left: +b.getAttribute('data-rail') * (first ? first.offsetWidth + 20 : 300), behavior: 'smooth' });
+      } else if (card && b.hasAttribute('data-step')) {
+        showPhoto(card, +card.getAttribute('data-index') + +b.getAttribute('data-step'));
+      } else if (card && b.hasAttribute('data-photo')) {
+        showPhoto(card, +b.getAttribute('data-photo'));
+      } else if (card && b.classList.contains('lot__fav')) {
+        var key = card.getAttribute('data-key');
+        favs[key] = !favs[key];
+        b.setAttribute('aria-pressed', String(favs[key]));
+      }
+    });
+
+    root.addEventListener('change', function (e) {
+      if (!e.target.classList.contains('period')) return;
+      period = e.target.value;
+      var section = e.target.closest('.lot-section');
+      var sec = DATA.SECTIONS.filter(function (s) { return s.id === section.getAttribute('data-section'); })[0];
+      var rail = $('.rail', section);
+      rail.innerHTML = sectionLots(sec).map(function (l) { return lotCard(l, sec.id); }).join('');
+      rail.scrollLeft = 0;
+      syncRail(rail); tick();
+    });
+
+    window.addEventListener('resize', function () { $$('.rail', root).forEach(syncRail); });
+    render();
+    setInterval(tick, 1000);
+  }
+
+  /* The hero video is decorative: keep it paused for people who prefer reduced motion. */
+  var video = $('.hero__bg');
+  if (video && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.removeAttribute('autoplay');
+    video.pause();
+  }
+})();

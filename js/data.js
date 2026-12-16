@@ -1,0 +1,74 @@
+/* Sample data for the BidCars home page. Replace with API responses in production. */
+window.BIDCARS_DATA = (function () {
+  'use strict';
+
+  var D = 86400, H = 3600;
+
+  var MAKES = ['Acura', 'Alfa Romeo', 'American Motors', 'Aston Martin', 'Audi', 'Bentley', 'BMW', 'Bugatti', 'Buick', 'Cadillac', 'Chevrolet', 'Chrysler', 'Datsun', 'Dodge', 'Eagle', 'Ferrari', 'Fiat', 'Fisker', 'Ford', 'Genesis', 'GEO', 'GMC', 'Honda', 'Hummer', 'Hyundai', 'Infiniti', 'Jaguar', 'Jeep', 'KIA', 'Lamborghini', 'Land Rover', 'Lexus', 'Lincoln', 'Lotus', 'Maserati', 'Maybach', 'Mazda', 'Mclaren', 'Mercedes-Benz', 'Mercury', 'MG', 'MGB', 'Mini', 'Mitsubishi', 'Nissan', 'Oldsmobile', 'Packard', 'Plymouth', 'Polestar', 'Pontiac', 'Porsche', 'RAM', 'Rolls-Royce', 'Saab', 'Saturn', 'Scion', 'Smart', 'Studebaker', 'Subaru', 'Suzuki', 'Tesla', 'Toyota', 'Triumph', 'Volkswagen', 'Volvo'];
+
+  var POPULAR = ['BMW', 'Ford', 'Toyota', 'Chevrolet', 'Mercedes-Benz', 'Tesla', 'Audi', 'Honda', 'Jeep', 'Porsche', 'Land Rover', 'Lexus'];
+
+  var MODELS = {
+    'BMW': { pop: ['X5', '3 Series', '5 Series', 'X3', 'M4'], all: ['2 Series', '3 Series', '4 Series', '5 Series', '7 Series', '8 Series', 'i3', 'i4', 'iX', 'M2', 'M3', 'M4', 'M5', 'X1', 'X3', 'X4', 'X5', 'X6', 'X7', 'Z4'] },
+    'Ford': { pop: ['Mustang', 'F-150', 'Bronco', 'Explorer'], all: ['Bronco', 'Bronco Sport', 'Edge', 'Escape', 'Expedition', 'Explorer', 'F-150', 'F-250', 'Fusion', 'Maverick', 'Mustang', 'Mustang Mach-E', 'Ranger', 'Transit'] },
+    'Toyota': { pop: ['Camry', 'RAV4', 'Tacoma', 'Highlander'], all: ['4Runner', 'Camry', 'Corolla', 'Highlander', 'Land Cruiser', 'Prius', 'RAV4', 'Sequoia', 'Sienna', 'Supra', 'Tacoma', 'Tundra'] },
+    'Tesla': { pop: ['Model 3', 'Model Y'], all: ['Cybertruck', 'Model 3', 'Model S', 'Model X', 'Model Y'] },
+    'Porsche': { pop: ['911', 'Cayenne', 'Macan', 'Taycan'], all: ['718 Boxster', '718 Cayman', '911', 'Cayenne', 'Macan', 'Panamera', 'Taycan'] },
+    'Mercedes-Benz': { pop: ['C-Class', 'E-Class', 'GLE', 'G-Class'], all: ['A-Class', 'C-Class', 'CLA', 'E-Class', 'EQS', 'G-Class', 'GLA', 'GLC', 'GLE', 'GLS', 'S-Class', 'Sprinter'] },
+    'Chevrolet': { pop: ['Camaro', 'Corvette', 'Silverado 1500', 'Tahoe'], all: ['Blazer', 'Camaro', 'Colorado', 'Corvette', 'Equinox', 'Malibu', 'Silverado 1500', 'Suburban', 'Tahoe', 'Traverse'] },
+    'Audi': { pop: ['A4', 'Q5', 'Q7', 'A6'], all: ['A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'e-tron', 'Q3', 'Q5', 'Q7', 'Q8', 'RS 5', 'S4'] },
+    'Land Rover': { pop: ['Range Rover Sport', 'Defender', 'Range Rover'], all: ['Defender', 'Discovery', 'Discovery Sport', 'Range Rover', 'Range Rover Evoque', 'Range Rover Sport', 'Range Rover Velar'] },
+    'Jeep': { pop: ['Wrangler', 'Grand Cherokee', 'Gladiator'], all: ['Cherokee', 'Compass', 'Gladiator', 'Grand Cherokee', 'Renegade', 'Wrangler'] },
+    'Honda': { pop: ['Accord', 'Civic', 'CR-V'], all: ['Accord', 'Civic', 'CR-V', 'HR-V', 'Odyssey', 'Pilot', 'Ridgeline'] },
+    'Lexus': { pop: ['RX', 'ES', 'GX'], all: ['ES', 'GX', 'IS', 'LX', 'NX', 'RX', 'UX'] }
+  };
+
+  var VEHICLE_TYPES = [['auto', 'Automobile'], ['moto', 'Motorcycle'], ['atv', 'ATV']];
+  var MORE_TYPES = [['personal-watercraft', 'Personal Watercraft'], ['snowmobile', 'Snowmobile'], ['boat', 'Boat'], ['trailer', 'Trailer'], ['travel-trailer', 'Travel Trailer'], ['motor-home', 'Motor Home'], ['emergency-equipment', 'Emergency Equipment'], ['heavy-equipment', 'Heavy Equipment'], ['farm-equipment', 'Farm Equipment'], ['forestry-equipment', 'Forestry Equipment'], ['bus', 'Bus'], ['truck', 'Truck']];
+
+  var RECENT = [
+    { make: 'Porsche', model: '911', from: 2018, to: 2024 },
+    { make: 'BMW', model: 'X5', from: 2019, to: 2023 },
+    { make: 'Land Rover', model: 'Range Rover Sport', from: 2020, to: null },
+    { make: 'Ford', model: 'Mustang', from: 2015, to: 2020 }
+  ];
+
+  /* id: [title, auction, seconds left, bid, buy now, photo folder (5 photos) or null,
+          damage, run status, location, odometer, fuel/gearbox, engine/drive, video, 360] */
+  var L = {
+    monte: ['1985 Chevrolet Monte Carlo', 'Copart', 8 * D + 3 * H + 566, '$525', '$10,000', null, 'Rear end', 'Run & drive', 'Dallas, TX', '84,210 mi', 'Gas · Automatic', '5.0L V8 · RWD', true, false],
+    f100: ['1971 Ford F-100', 'IAAI', D + 5 * H + 1067, '$1,950', null, null, 'Minor dents', 'Stationary', 'Phoenix, AZ', '112,480 mi', 'Gas · Manual', '5.0L V8 · RWD', false, true],
+    charger: ['1969 Dodge Charger', 'Copart', D + 4 * H + 566, '$12,200', null, null, 'All over', 'Stationary', 'Atlanta, GA', '67,300 mi', 'Gas · Automatic', '7.2L V8 · RWD', true, false],
+    bronco: ['1974 Ford Bronco', 'IAAI', 3 * D + 2 * H + 900, '$12,300', null, null, 'Normal wear', 'Run & drive', 'Denver, CO', '98,115 mi', 'Gas · Manual', '5.0L V8 · 4WD', false, true],
+    mgb: ['1974 MGB Roadster', 'Copart', D + 5 * H + 2867, '$9,800', null, null, 'Front end', 'Stationary', 'Miami, FL', '54,020 mi', 'Gas · Manual', '1.8L I4 · RWD', false, false],
+    flhx: ['2025 Harley-Davidson FLHX', 'IAAI', D + 2 * H + 566, '$4,650', '$7,500', null, 'Side', 'Run & drive', 'Orlando, FL', '1,204 mi', 'Gas · Manual', '1.9L V-twin', true, false],
+    flhtk12: ['2012 Harley-Davidson FLHTK', 'Copart', 3 * H + 566, '$3,900', null, null, 'Front end', 'Stationary', 'Houston, TX', '31,870 mi', 'Gas · Manual', '1.7L V-twin', false, false],
+    flhtk20: ['2020 Harley-Davidson FLHTK', 'IAAI', D + 2 * H + 1067, '$1,650', null, null, 'All over', 'Stationary', 'Nashville, TN', '12,655 mi', 'Gas · Manual', '1.9L V-twin', false, false],
+    flsl: ['2020 Harley-Davidson FLSL', 'Copart', 3 * D + 3 * H + 566, '$1,400', '$3,375', null, 'Minor dents', 'Run & drive', 'San Diego, CA', '8,410 mi', 'Gas · Manual', '1.7L V-twin', false, false],
+    fxlrs: ['2024 Harley-Davidson FXLRS', 'IAAI', 2 * D + 2 * H + 566, '$2,150', null, null, 'Rear end', 'Run & drive', 'Tampa, FL', '2,960 mi', 'Gas · Manual', '1.9L V-twin', false, true],
+    ff: ['2016 Ferrari FF', 'Copart', 5 * H + 566, '$51,000', null, null, 'Front end', 'Run & drive', 'Los Angeles, CA', '22,145 mi', 'Gas · Automatic', '6.3L V12 · AWD', true, true],
+    huracan: ['2019 Lamborghini Huracan', 'IAAI', 7 * D + 3 * H + 566, '$45,250', null, null, 'Front end', 'Stationary', 'Miami, FL', '9,870 mi', 'Gas · Automatic', '5.2L V10 · AWD', true, false],
+    aventador: ['2018 Lamborghini Aventador', 'Copart', 9 * H + 300, '$32,750', null, null, 'Side', 'Stationary', 'Las Vegas, NV', '14,302 mi', 'Gas · Automatic', '6.5L V12 · AWD', false, true],
+    urus: ['2019 Lamborghini Urus', 'IAAI', 2 * D + 23 * H + 2366, '$35,250', '$58,000', null, 'Front end', 'Run & drive', 'Newark, NJ', '38,560 mi', 'Gas · Automatic', '4.0L V8 · AWD', true, true],
+    mclaren: ['2023 Mclaren GT', 'Copart', 4 * D + 566, '$0', '$72,000', null, 'Rear end', 'Run & drive', 'Chicago, IL', '4,118 mi', 'Gas · Automatic', '4.0L V8 · RWD', true, false],
+    m3: ['2026 BMW M3 Competition xDrive', 'IAAI', D + 3 * H + 572, '$8,100', '$49,575', 'bmw-m3', 'Side', 'Run & drive', 'Dallas, TX', '3,420 mi', 'Gas · Automatic', '3.0L I6 · AWD', true, true],
+    g63: ['2027 Mercedes-Benz G-Class 63 AMG', 'Copart', D + 5 * H + 2355, '$81,000', null, 'mercedes-g63', 'Front end', 'Stationary', 'Fort Worth, TX', '1,150 mi', 'Gas · Automatic', '4.0L V8 · AWD', true, false]
+  };
+
+  var LOTS = {};
+  Object.keys(L).forEach(function (id) {
+    var a = L[id];
+    LOTS[id] = { id: id, title: a[0], auction: a[1], left: a[2], bid: a[3], buyNow: a[4], photoDir: a[5], photoCount: a[5] ? 5 : 0, damage: a[6], run: a[7], location: a[8], odometer: a[9], fuel: a[10], engine: a[11], video: a[12], view360: a[13] };
+  });
+
+  var SECTIONS = [
+    { id: 'popular', title: 'Most popular', count: null, periods: { today: ['huracan', 'm3', 'urus', 'flhx', 'g63', 'aventador'], week: ['ff', 'mclaren', 'monte', 'huracan', 'fxlrs', 'bronco'] } },
+    { id: 'classics', title: 'American Classic Cars', count: '486', lots: ['monte', 'f100', 'charger', 'bronco', 'mgb'] },
+    { id: 'harley', title: 'Motorcycle Harley-Davidson', count: '404', lots: ['flhx', 'flhtk12', 'flhtk20', 'flsl', 'fxlrs'] },
+    { id: 'supercars', title: 'Supercars', count: null, lots: ['ff', 'huracan', 'aventador', 'urus', 'mclaren'] },
+    { id: 'thursday', title: 'Auction Thursday', count: '41 555', lots: ['f100', 'flhtk12', 'urus', 'mgb', 'flhtk20', 'aventador'] },
+    { id: 'buynow', title: 'Buy Now Inventory', count: '36 023', lots: ['monte', 'mclaren', 'flhx', 'm3', 'urus', 'flsl'] }
+  ];
+
+  return { TOTAL: '129 376', MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
+})();

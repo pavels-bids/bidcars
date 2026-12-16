@@ -2,9 +2,139 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BidCars: buying and shipping American automobiles</title>
+  <meta name="description" content="Bid on Copart and IAAI vehicles online. BidCars handles shipping, customs clearance and home delivery.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/hero-poster.jpg">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  test
+  <a class="skip-link" href="#search">Skip to search</a>
+
+  <header class="site-header">
+    <div class="header-bar">
+      <a class="logo" href="/" aria-label="BidCars home"><img src="assets/logo.svg" alt="BidCars" width="172" height="40"></a>
+      <form class="site-search" role="search" action="#" onsubmit="return false">
+        <button type="button" class="site-search__scope">Current
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <input type="search" name="q" aria-label="Search the site" placeholder="Search by make, model, lot number or VIN...">
+        <button type="submit" class="site-search__go" aria-label="Search">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </form>
+      <a class="header-pill" href="#">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/></svg>
+        Buying power: $10,000/$10,000
+      </a>
+      <a class="header-pill" href="#">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+        My account
+        <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </a>
+    </div>
+    <nav class="header-nav" aria-label="Main">
+      <a href="#" class="has-sep">Search &amp; Bid <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
+      <a href="#">Delivery Times</a>
+      <a href="#">How it works <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
+      <a href="#">Help</a>
+      <a href="#">About Us</a>
+      <a href="#">Contact</a>
+      <span class="header-nav__spacer"></span>
+      <a href="#" class="has-sep">Monday - Friday 10:00-22:00 CET <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
+      <a href="#" class="has-sep">Follow us <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
+      <a href="#">
+        <svg aria-hidden="true" class="flag" width="20" height="20" viewBox="0 0 20 20"><rect width="20" height="20" fill="#1F3F8F"/><path d="M0 0l20 20M20 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l20 20M20 0L0 20" stroke="#D22F3A" stroke-width="1.5"/><path d="M10 0v20M0 10h20" stroke="#fff" stroke-width="6"/><path d="M10 0v20M0 10h20" stroke="#D22F3A" stroke-width="3.5"/></svg>
+        English <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <video class="hero__bg" autoplay muted loop playsinline preload="metadata" poster="assets/hero-poster.jpg" aria-hidden="true">
+        <source src="assets/hero.mp4" type="video/mp4">
+      </video>
+      <div class="hero__shade" aria-hidden="true"></div>
+      <div class="hero__fade" aria-hidden="true"></div>
+
+      <div class="hero__inner">
+        <ul class="hero__tags">
+          <li>Bidding</li><li>Shipping</li><li>Custom clearance</li><li>Home delivery</li>
+        </ul>
+        <h1 id="hero-title">Buying &amp; shipping<br><span>American automobiles</span></h1>
+        <p class="hero__lead">With “Home Delivery” option available never been so fast and so easy</p>
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="#">Start bidding</a>
+          <a class="btn btn--ghost" href="#">How it works</a>
+        </div>
+
+        <!-- Search card: enhanced by js/app.js -->
+        <form class="search-card" id="search" action="#" autocomplete="off" aria-label="Vehicle search">
+          <div class="search-card__top">
+            <div class="type-tabs" id="type-tabs"></div>
+            <div class="search-card__filters">
+              <label class="check check--copart"><input type="checkbox" name="copart" checked><span class="check__box" aria-hidden="true"></span>Copart</label>
+              <label class="check check--iaai"><input type="checkbox" name="iaai" checked><span class="check__box" aria-hidden="true"></span>IAAI</label>
+              <label class="switch"><input type="checkbox" name="archived" role="switch"><span class="switch__track" aria-hidden="true"></span>Archived lots</label>
+            </div>
+          </div>
+
+          <div class="fields">
+            <div class="field" data-field="make">
+              <button type="button" class="field__btn" aria-expanded="false" aria-haspopup="dialog"><span class="field__label">Make</span><span class="field__value" data-empty="true">All makes</span></button>
+              <button type="button" class="field__clear" aria-label="Clear make" hidden></button>
+              <div class="panel panel--make" hidden></div>
+            </div>
+            <div class="field" data-field="model">
+              <button type="button" class="field__btn" aria-expanded="false" aria-haspopup="dialog"><span class="field__label">Model</span><span class="field__value" data-empty="true">Any model</span></button>
+              <button type="button" class="field__clear" aria-label="Clear model" hidden></button>
+              <div class="panel panel--model" hidden></div>
+            </div>
+            <div class="field" data-field="year">
+              <button type="button" class="field__btn" aria-expanded="false" aria-haspopup="dialog"><span class="field__label">Year</span><span class="field__value" data-empty="true">Any year</span></button>
+              <button type="button" class="field__clear" aria-label="Clear years" hidden></button>
+              <div class="panel panel--year" hidden></div>
+            </div>
+            <label class="field field--vin">
+              <span class="field__label">VIN or lot number</span>
+              <input type="text" name="vin" placeholder="Paste a VIN or lot">
+            </label>
+            <button type="submit" class="btn btn--primary search-card__go">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <span id="search-cta">Show 129 376 vehicles</span>
+            </button>
+          </div>
+
+          <div class="recent">
+            <span class="recent__label">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.700L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+              Recent searches
+            </span>
+            <div class="recent__strip" id="recent" tabindex="0" aria-label="Recent searches"></div>
+            <a class="recent__adv" href="#">Advanced search</a>
+          </div>
+        </form>
+
+        <ul class="ratings" aria-label="Customer ratings">
+          <li><span class="ratings__name">Facebook</span><span class="ratings__body"><span class="stars" role="img" aria-label="Rated 4.9 out of 5"></span><b>4.9</b><small>Based on 42 reviews</small></span></li>
+          <li><span class="ratings__name">Google</span><span class="ratings__body"><span class="stars" role="img" aria-label="Rated 4.8 out of 5"></span><b>4.8</b><small>Based on 620 reviews</small></span></li>
+          <li><span class="ratings__name">Opineo.pl</span><span class="ratings__body"><span class="stars" role="img" aria-label="Rated 5.0 out of 5"></span><b>5.0</b><small>Based on 203 reviews</small></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="lot-sections" id="lot-sections"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>BidCars home page prototype. Lot data on this page is sample content.</p>
+  </footer>
+
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>
