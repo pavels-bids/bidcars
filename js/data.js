@@ -4,6 +4,53 @@ window.BIDCARS_DATA = (function () {
 
   var D = 86400, H = 3600;
 
+  /* Make logos are loaded from the live site. Makes not listed here show their initials,
+     unless a file exists at assets/makes/<slug>.png. */
+  var MAKE_LOGO_BASE = 'https://bid.cars/img/upd/car_logos/';
+  var MAKE_LOGOS = {
+    'Acura': 'acura.svg',
+    'Alfa Romeo': 'alfaromeo.svg',
+    'Aston Martin': 'aston-martin.svg',
+    'Audi': 'audi.svg',
+    'Bentley': 'bentley.svg',
+    'BMW': 'bmw.svg',
+    'Cadillac': 'cadillac.svg',
+    'Chevrolet': 'chevrolet.svg',
+    'Chrysler': 'chrysler.svg',
+    'Dodge': 'dodge.svg',
+    'Ferrari': 'ferrari.svg',
+    'Fiat': 'fiat.svg',
+    'Ford': 'ford.svg',
+    'GMC': 'gmc.svg',
+    'Honda': 'honda.svg',
+    'Hyundai': 'hyundai.svg',
+    'Infiniti': 'infiniti.svg',
+    'Jaguar': 'jaguar.svg',
+    'Jeep': 'jeep.svg',
+    'KIA': 'kia.svg',
+    'Lamborghini': 'lamborghini.svg',
+    'Land Rover': 'landrover.svg',
+    'Lexus': 'lexus.svg',
+    'Maybach': 'maybach.svg',
+    'Mazda': 'mazda.svg',
+    'Mclaren': 'mclaren.svg',
+    'Mercedes-Benz': 'mercedes.svg',
+    'Mini': 'mini.svg',
+    'Mitsubishi': 'mitsubishi.svg',
+    'Nissan': 'nissan.svg',
+    'Porsche': 'porsche.svg',
+    'Rolls-Royce': 'rollsroyce.svg',
+    'Smart': 'smart.svg',
+    'Subaru': 'subaru.svg',
+    'Suzuki': 'suzuki-logo.svg',
+    'Tesla': 'tesla.svg',
+    'Toyota': 'toyota.svg',
+    'Triumph': 'triumph_m.svg',
+    'Volkswagen': 'volkswagen.svg',
+    'Volvo': 'volvo.svg',
+    'Harley-Davidson': 'harleydavidson.svg'
+  };
+
   var MAKES = ['Acura', 'Alfa Romeo', 'American Motors', 'Aston Martin', 'Audi', 'Bentley', 'BMW', 'Bugatti', 'Buick', 'Cadillac', 'Chevrolet', 'Chrysler', 'Datsun', 'Dodge', 'Eagle', 'Ferrari', 'Fiat', 'Fisker', 'Ford', 'Genesis', 'GEO', 'GMC', 'Honda', 'Hummer', 'Hyundai', 'Infiniti', 'Jaguar', 'Jeep', 'KIA', 'Lamborghini', 'Land Rover', 'Lexus', 'Lincoln', 'Lotus', 'Maserati', 'Maybach', 'Mazda', 'Mclaren', 'Mercedes-Benz', 'Mercury', 'MG', 'MGB', 'Mini', 'Mitsubishi', 'Nissan', 'Oldsmobile', 'Packard', 'Plymouth', 'Polestar', 'Pontiac', 'Porsche', 'RAM', 'Rolls-Royce', 'Saab', 'Saturn', 'Scion', 'Smart', 'Studebaker', 'Subaru', 'Suzuki', 'Tesla', 'Toyota', 'Triumph', 'Volkswagen', 'Volvo'];
 
   var POPULAR = ['BMW', 'Ford', 'Toyota', 'Chevrolet', 'Mercedes-Benz', 'Tesla', 'Audi', 'Honda', 'Jeep', 'Porsche', 'Land Rover', 'Lexus'];
@@ -70,5 +117,5 @@ window.BIDCARS_DATA = (function () {
     { id: 'buynow', title: 'Buy Now Inventory', count: '36 023', lots: ['monte', 'mclaren', 'flhx', 'm3', 'urus', 'flsl'] }
   ];
 
-  return { TOTAL: '129 376', MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
+  return { TOTAL: '129 376', MAKE_LOGO_BASE: MAKE_LOGO_BASE, MAKE_LOGOS: MAKE_LOGOS, MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
 })();

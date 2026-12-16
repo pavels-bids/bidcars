@@ -26,7 +26,7 @@ python3 -m http.server 8000
 
 ## Placeholders to replace
 
-- **Make logos**: `assets/makes/` is empty, so makes show their initials. Add `assets/makes/<slug>.png`, where the slug is the make name in lower case with dashes (`bmw.png`, `land-rover.png`, `mercedes-benz.png`).
+- **Make logos**: loaded from `https://bid.cars/img/upd/car_logos/` (see `MAKE_LOGOS` in `js/data.js`). Makes with no logo there show their initials; add `assets/makes/<slug>.png` to cover one.
 - **Lot photos**: only the BMW M3 and Mercedes G-Class lots have photos. For any other lot, add `assets/lots/<folder>/1.jpg`, `2.jpg`, … and set `photoDir` and `photoCount` on that lot in `js/data.js`.
 - **Data**: everything in `js/data.js` is demo content. Swap `window.BIDCARS_DATA` for real API data in the same shape.
 - **Links**: navigation, "See all" and lot links point to `#`.

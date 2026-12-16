@@ -17,10 +17,14 @@
     return '<svg aria-hidden="true" viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + '>' + paths + '</svg>';
   };
 
-  /* A make logo with an initials fallback. Drop files into assets/makes/<slug>.png to show real logos. */
+  /* A make logo with an initials fallback (see MAKE_LOGOS in data.js). */
+  var makeLogoUrl = function (name) {
+    var file = DATA.MAKE_LOGOS && DATA.MAKE_LOGOS[name];
+    return file ? DATA.MAKE_LOGO_BASE + file : 'assets/makes/' + slug(name) + '.png';
+  };
   var makeLogo = function (name, size) {
     return '<span class="make-logo make-logo--' + size + '" aria-hidden="true">' + esc(initials(name)) +
-      '<img data-optional src="assets/makes/' + slug(name) + '.png" alt="" loading="lazy"></span>';
+      '<img data-optional src="' + esc(makeLogoUrl(name)) + '" alt="" loading="lazy"></span>';
   };
 
   /* Optional images remove themselves when the file is missing, revealing the fallback underneath. */
