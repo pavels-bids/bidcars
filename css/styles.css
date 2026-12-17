@@ -299,8 +299,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .make-tile:hover { border-color: #9CCFF7; background: #F7FBFF; box-shadow: 0 6px 18px rgba(20, 30, 45, .08); }
 .make-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .make-tile__logo { position: relative; width: 56px; height: 48px; margin-bottom: 6px; display: grid; place-items: center; color: var(--muted); font-size: 15px; }
-.make-tile__logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; transition: filter .16s ease; }
-.make-tile:hover .make-tile__logo img { background: #F7FBFF; filter: brightness(.72); }
+.make-tile__logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: filter .16s ease; }
+.make-tile__logo.has-img { color: transparent; }
+.make-tile:hover .make-tile__logo img { filter: brightness(.72); }
 .make-tile__name { font-size: 15px; line-height: 1.25; }
 .make-tile__count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .makes__empty { margin: 8px 0 0; padding: 28px; border-radius: 16px; background: var(--page); text-align: center; color: var(--muted-2); }

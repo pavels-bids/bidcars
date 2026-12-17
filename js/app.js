@@ -27,6 +27,12 @@
       '<img data-optional src="' + esc(makeLogoUrl(name)) + '" alt="" loading="lazy"></span>';
   };
 
+  /* Once an optional image has loaded, its parent hides the initials underneath it. */
+  document.addEventListener('load', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.hasAttribute('data-optional')) t.parentNode.classList.add('has-img');
+  }, true);
+
   /* Optional images remove themselves when the file is missing, revealing the fallback underneath. */
   document.addEventListener('error', function (e) {
     var t = e.target;
