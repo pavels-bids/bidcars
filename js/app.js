@@ -339,6 +339,18 @@
       else if (state.moreOpen) { state.moreOpen = false; renderTabs(); var m = $('[data-more]', tabsEl); if (m) m.focus(); }
     });
 
+    /* another part of the page (the Popular makes grid) can preselect a vehicle type and make */
+    document.addEventListener('bidcars:pick-make', function (e) {
+      state.type = e.detail.type || state.type;
+      state.make = e.detail.make; state.model = null; state.gen = null; state.from = null; state.to = null;
+      state.moreOpen = false; state.q = ''; state.mq = '';
+      Object.keys(fields).forEach(function (k) { fields[k].panel.hidden = true; });
+      state.open = 'model';
+      renderTabs(); renderFields(); renderPanels(true);
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    });
+
     renderTabs(); renderFields(); renderRecent();
   }
 
@@ -486,6 +498,58 @@
     window.addEventListener('resize', function () { $$('.rail', root).forEach(syncRail); });
     render();
     setInterval(tick, 1000);
+  }
+
+  /* =====================================================================
+     Popular makes
+     ===================================================================== */
+  var makesGrid = $('#makes-grid');
+  if (makesGrid && DATA.POPULAR_MAKES) initMakes();
+
+  function initMakes() {
+    var TYPES = [['auto', 'Automobile'], ['moto', 'Motorcycle'], ['atv', 'ATV']];
+    var tabs = $('#makes-tabs'), filter = $('#makes-filter'), empty = $('#makes-empty');
+    var type = 'auto', expanded = false;
+    var more = $('#makes-more');
+    var num = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
+
+    function render() {
+      tabs.innerHTML = TYPES.map(function (t) {
+        return '<button type="button" data-type="' + t[0] + '" aria-pressed="' + (type === t[0]) + '">' + esc(t[1]) + '<small>' + DATA.POPULAR_MAKES[t[0]].length + '</small></button>';
+      }).join('');
+      var q = filter.value.trim().toLowerCase();
+      var list = DATA.POPULAR_MAKES[type].filter(function (m) { return m[0].toLowerCase().indexOf(q) !== -1; });
+      makesGrid.innerHTML = list.map(function (m) {
+        return '<li><a class="make-tile" href="#search" data-make="' + esc(m[0]) + '">' +
+          '<span class="make-tile__logo" aria-hidden="true">' + esc(initials(m[0])) + '<img data-optional src="' + esc(makeLogoUrl(m[0])) + '" alt="" loading="lazy"></span>' +
+          '<span class="make-tile__name">' + esc(m[0]) + '</span><span class="make-tile__count">' + num(m[1]) + ' lots</span></a></li>';
+      }).join('');
+      /* small screens show the first 12 until asked for more (the hiding itself is in the CSS) */
+      makesGrid.classList.toggle('is-collapsed', !expanded && !q && list.length > 12);
+      more.textContent = 'Show all ' + list.length + ' makes';
+      empty.hidden = list.length > 0;
+      if (!list.length) empty.textContent = 'No ' + TYPES.filter(function (t) { return t[0] === type; })[0][1].toLowerCase() + ' makes match “' + filter.value.trim() + '”.';
+    }
+
+    tabs.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      type = b.getAttribute('data-type'); expanded = false;
+      render();
+      var again = $('[data-type="' + type + '"]', tabs);
+      if (again) again.focus();
+    });
+    filter.addEventListener('input', render);
+    more.addEventListener('click', function () { expanded = true; render(); });
+    makesGrid.addEventListener('click', function (e) {
+      var a = e.target.closest('.make-tile');
+      if (!a) return;
+      e.preventDefault();
+      /* after this click has finished bubbling, so the search card's outside-click handler doesn't close the panel again */
+      var detail = { type: type, make: a.getAttribute('data-make') };
+      setTimeout(function () { document.dispatchEvent(new CustomEvent('bidcars:pick-make', { detail: detail })); }, 0);
+    });
+    render();
   }
 
   /* The hero video is decorative: keep it paused for people who prefer reduced motion. */

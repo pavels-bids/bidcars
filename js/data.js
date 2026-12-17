@@ -48,7 +48,16 @@ window.BIDCARS_DATA = (function () {
     'Triumph': 'triumph_m.svg',
     'Volkswagen': 'volkswagen.svg',
     'Volvo': 'volvo.svg',
-    'Harley-Davidson': 'harleydavidson.svg'
+    'Harley-Davidson': 'harleydavidson.svg',
+    'Renault': 'renault.svg',
+    'Aprilia': 'aprilia_m.svg',
+    'Ducati': 'ducati_m.svg',
+    'Kawasaki': 'kawasaki_m.svg',
+    'KTM': 'ktm-racing.svg',
+    'Yamaha': 'yamaha_m.svg',
+    'Arctic Cat': 'arctic_cat.svg',
+    'Can-Am': 'can_am.svg',
+    'Polaris': 'polaris_m.svg'
   };
 
   var MAKES = ['Acura', 'Alfa Romeo', 'American Motors', 'Aston Martin', 'Audi', 'Bentley', 'BMW', 'Bugatti', 'Buick', 'Cadillac', 'Chevrolet', 'Chrysler', 'Datsun', 'Dodge', 'Eagle', 'Ferrari', 'Fiat', 'Fisker', 'Ford', 'Genesis', 'GEO', 'GMC', 'Honda', 'Hummer', 'Hyundai', 'Infiniti', 'Jaguar', 'Jeep', 'KIA', 'Lamborghini', 'Land Rover', 'Lexus', 'Lincoln', 'Lotus', 'Maserati', 'Maybach', 'Mazda', 'Mclaren', 'Mercedes-Benz', 'Mercury', 'MG', 'MGB', 'Mini', 'Mitsubishi', 'Nissan', 'Oldsmobile', 'Packard', 'Plymouth', 'Polestar', 'Pontiac', 'Porsche', 'RAM', 'Rolls-Royce', 'Saab', 'Saturn', 'Scion', 'Smart', 'Studebaker', 'Subaru', 'Suzuki', 'Tesla', 'Toyota', 'Triumph', 'Volkswagen', 'Volvo'];
@@ -83,6 +92,16 @@ window.BIDCARS_DATA = (function () {
     'Porsche': { '911': [['996', 1999, 2004], ['997', 2005, 2012], ['991', 2012, 2019], ['992', 2020, 2026]] },
     'Ford': { 'Mustang': [['SN95', 1994, 2004], ['S197', 2005, 2014], ['S550', 2015, 2023], ['S650', 2024, 2026]] },
     'Land Rover': { 'Range Rover Sport': [['L320', 2005, 2013], ['L494', 2014, 2022], ['L461', 2023, 2026]] }
+  };
+
+  /* "Popular makes" section: [make, lots available] per vehicle type. Counts are sample numbers. */
+  var POPULAR_MAKES = {
+    auto: [['Acura', 1204], ['Alfa Romeo', 212], ['Aston Martin', 38], ['Audi', 3120], ['Bentley', 74], ['BMW', 6418], ['Cadillac', 1530], ['Chevrolet', 12840], ['Chrysler', 1105], ['Dodge', 5260],
+      ['Ferrari', 41], ['Fiat', 186], ['Ford', 15970], ['GMC', 3015], ['Honda', 9880], ['Hyundai', 6240], ['Infiniti', 1488], ['Jaguar', 402], ['Jeep', 5730], ['KIA', 5905],
+      ['Lamborghini', 29], ['Land Rover', 1362], ['Lexus', 2674], ['Maybach', 12], ['Mazda', 2390], ['Mclaren', 17], ['Mercedes-Benz', 5512], ['Mini', 640], ['Mitsubishi', 1144], ['Nissan', 9126],
+      ['Porsche', 918], ['Renault', 9], ['Rolls-Royce', 21], ['Smart', 33], ['Subaru', 3350], ['Suzuki', 96], ['Tesla', 4208], ['Toyota', 13460], ['Volkswagen', 3890], ['Volvo', 1276]],
+    moto: [['Aprilia', 44], ['Ducati', 168], ['Harley-Davidson', 2140], ['Honda', 890], ['Kawasaki', 742], ['KTM', 205], ['Suzuki', 518], ['Triumph', 176], ['Yamaha', 804]],
+    atv: [['Arctic Cat', 62], ['Can-Am', 418], ['Honda', 233], ['Kawasaki', 150], ['Polaris', 640], ['Yamaha', 187]]
   };
 
   var RECENT = [
@@ -129,5 +148,5 @@ window.BIDCARS_DATA = (function () {
     { id: 'buynow', title: 'Buy Now Inventory', count: '36 023', lots: ['monte', 'mclaren', 'flhx', 'm3', 'urus', 'flsl'] }
   ];
 
-  return { TOTAL: '129 376', MAKE_LOGO_BASE: MAKE_LOGO_BASE, MAKE_LOGOS: MAKE_LOGOS, MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, GENERATIONS: GENERATIONS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
+  return { TOTAL: '129 376', MAKE_LOGO_BASE: MAKE_LOGO_BASE, MAKE_LOGOS: MAKE_LOGOS, MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, POPULAR_MAKES: POPULAR_MAKES, GENERATIONS: GENERATIONS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
 })();
