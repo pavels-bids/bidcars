@@ -104,6 +104,15 @@ window.BIDCARS_DATA = (function () {
     atv: [['Arctic Cat', 62], ['Can-Am', 418], ['Honda', 233], ['Kawasaki', 150], ['Polaris', 640], ['Yamaha', 187]]
   };
 
+  /* Logistics gallery: photos are loaded from the live site. The first four are shown on the page,
+     the rest open in the viewer. [file, caption] */
+  var GALLERY_BASE = 'https://bid.cars/img/upd/home/';
+  var GALLERY = [
+    ['img14.jpg', 'Container unloading'], ['img13.jpg', 'Loading cars into the container'], ['img22.jpg', 'Road transport'], ['img19.jpg', 'Our car carriers'],
+    ['img17.jpg', 'Car carrier on the road'], ['img23.jpg', 'BidCars at a motor show'], ['img10.jpg', 'BidCars at an event'], ['img24.jpg', 'BidCars at a motor show'],
+    ['img16.jpg', ''], ['img12.jpg', ''], ['img11.jpg', ''], ['img15.jpg', ''], ['img18.jpg', '']
+  ];
+
   var RECENT = [
     { make: 'Porsche', model: '911', from: 2012, to: 2019, gen: '991' },
     { make: 'BMW', model: 'X5', from: 2019, to: 2023 },
@@ -148,5 +157,5 @@ window.BIDCARS_DATA = (function () {
     { id: 'buynow', title: 'Buy Now Inventory', count: '36 023', lots: ['monte', 'mclaren', 'flhx', 'm3', 'urus', 'flsl'] }
   ];
 
-  return { TOTAL: '129 376', MAKE_LOGO_BASE: MAKE_LOGO_BASE, MAKE_LOGOS: MAKE_LOGOS, MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, POPULAR_MAKES: POPULAR_MAKES, GENERATIONS: GENERATIONS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
+  return { TOTAL: '129 376', MAKE_LOGO_BASE: MAKE_LOGO_BASE, MAKE_LOGOS: MAKE_LOGOS, MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, GALLERY_BASE: GALLERY_BASE, GALLERY: GALLERY, POPULAR_MAKES: POPULAR_MAKES, GENERATIONS: GENERATIONS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
 })();

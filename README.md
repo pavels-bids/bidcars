@@ -29,6 +29,7 @@ python3 -m http.server 8000
 - **Make logos**: loaded from `https://bid.cars/img/upd/car_logos/` (see `MAKE_LOGOS` in `js/data.js`). Makes with no logo there show their initials; add `assets/makes/<slug>.png` to cover one.
 - **Lot photos**: only the BMW M3 and Mercedes G-Class lots have photos. For any other lot, add `assets/lots/<folder>/1.jpg`, `2.jpg`, … and set `photoDir` and `photoCount` on that lot in `js/data.js`.
 - **Popular makes**: the makes and lot counts in `POPULAR_MAKES` (`js/data.js`) are sample numbers.
+- **Logistics section**: photos load from `https://bid.cars/img/upd/home/` (see `GALLERY` in `js/data.js`); the step texts and photo captions are draft copy.
 - **Data**: everything in `js/data.js` is demo content. Swap `window.BIDCARS_DATA` for real API data in the same shape.
 - **Links**: navigation, "See all" and lot links point to `#`.
 

@@ -558,6 +558,51 @@
     render();
   }
 
+  /* =====================================================================
+     Logistics gallery and photo viewer
+     ===================================================================== */
+  var strip = $('#gallery-strip'), viewer = $('#viewer');
+  if (strip && viewer && DATA.GALLERY) initGallery();
+
+  function initGallery() {
+    var photos = DATA.GALLERY, current = 0;
+    var img = $('#viewer-img'), caption = $('#viewer-caption'), openAll = $('#gallery-open');
+    var url = function (i) { return DATA.GALLERY_BASE + photos[i][0]; };
+    var label = function (i) { return photos[i][1] || 'BidCars logistics photo'; };
+
+    strip.innerHTML = photos.slice(0, 4).map(function (p, i) {
+      return '<li><button type="button" class="photo" data-photo="' + i + '" aria-label="Open photo: ' + esc(label(i)) + '">' +
+        '<img src="' + esc(url(i)) + '" alt="" loading="lazy" decoding="async"><span class="photo__cap">' + esc(label(i)) + '</span></button></li>';
+    }).join('');
+    openAll.textContent = 'View all ' + photos.length + ' photos';
+
+    function show(i) {
+      current = (i + photos.length) % photos.length;
+      img.src = url(current);
+      img.alt = label(current);
+      caption.textContent = (photos[current][1] ? photos[current][1] + ' · ' : '') + (current + 1) + ' / ' + photos.length;
+    }
+    function open(i) {
+      show(i);
+      if (typeof viewer.showModal === 'function') viewer.showModal(); else viewer.setAttribute('open', '');
+    }
+
+    strip.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-photo]');
+      if (b) open(+b.getAttribute('data-photo'));
+    });
+    openAll.addEventListener('click', function () { open(0); });
+    viewer.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (b && b.hasAttribute('data-step')) show(current + +b.getAttribute('data-step'));
+      else if ((b && b.hasAttribute('data-close')) || e.target === viewer) viewer.close();
+    });
+    viewer.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+  }
+
   /* The hero video is decorative: keep it paused for people who prefer reduced motion. */
   var video = $('.hero__bg');
   if (video && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
