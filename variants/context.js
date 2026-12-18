@@ -15,7 +15,7 @@
   var num = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
   var logo = function (name) {
     var file = D.MAKE_LOGOS[name];
-    return '<span class="mk-logo" aria-hidden="true">' + (file ? '<img src="' + D.MAKE_LOGO_BASE + file + '" alt="" loading="lazy">' : esc(name.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase())) + '</span>';
+    return '<span class="mk-logo" aria-hidden="true">' + (file ? '<img src="' + D.MAKE_LOGO_BASE + file + '" alt="">' : esc(name.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase())) + '</span>';
   };
   var tabs = function (style) {
     return '<div class="mk-tabs mk-tabs--' + style + '" role="group" aria-label="Vehicle type">' + TYPES.map(function (t) {
