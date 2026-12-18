@@ -81,8 +81,7 @@ function ui() {
     '<p class="st-sub"><i class="sw sw--home"></i>Home delivery to your doorstep available in:</p>' +
     '<ul class="st-list st-list--home">' + HOME.map((n) => '<li><button type="button" data-country="' + esc(n) + '">' + esc(label(n)) + '</button></li>').join('') + '</ul>' +
     '<p class="st-sub"><i class="sw sw--eu"></i>The rest of the EU: in-person pickup from:</p>' +
-    '<ul class="st-list st-list--pick">' + PORTS.map((p) => '<li><button type="button" data-place="' + esc(p[0]) + '"><i class="sw sw--port"></i>' + esc(p[0]) + '</button></li>').join('') + HUBS.map((p) => '<li><button type="button" data-place="' + esc(p[0]) + '"><i class="sw sw--hub"></i>' + esc(p[0]) + ' <small>(extra charge)</small></button></li>').join('') + '</ul>' +
-    '<p class="st-key"><i class="sw sw--route"></i>Truck routes from the ports</p></aside>' +
+    '<ul class="st-list st-list--pick">' + PORTS.map((p) => '<li><button type="button" data-place="' + esc(p[0]) + '"><i class="sw sw--port"></i>' + esc(p[0]) + '</button></li>').join('') + HUBS.map((p) => '<li><button type="button" data-place="' + esc(p[0]) + '"><i class="sw sw--hub"></i>' + esc(p[0]) + ' <small>(extra charge)</small></button></li>').join('') + '</ul>' + '</aside>' +
     '<div class="st-stage"><div class="fl-gl"></div><div class="fl-labels" aria-hidden="true"></div>' +
     '<div class="st-topright"><div class="fl-seg" role="group" aria-label="Camera"><button type="button" data-cam="overview" aria-pressed="true">Overview</button><button type="button" data-cam="follow" aria-pressed="false">Follow a truck</button></div><button type="button" class="st-gear" aria-expanded="true" aria-controls="st-settings">Settings</button></div>' +
     '<div class="fl-glass st-read"><div class="fl-readout" aria-live="polite"></div></div>' +
