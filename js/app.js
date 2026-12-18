@@ -565,15 +565,19 @@
   if (strip && viewer && DATA.GALLERY) initGallery();
 
   function initGallery() {
-    var photos = DATA.GALLERY, current = 0;
+    var photos = DATA.GALLERY, current = 0, byPointer = false;
     var img = $('#viewer-img'), caption = $('#viewer-caption'), openAll = $('#gallery-open');
     var url = function (i) { return DATA.GALLERY_BASE + photos[i][0]; };
     var label = function (i) { return photos[i][1] || 'BidCars logistics photo'; };
 
-    strip.innerHTML = photos.slice(0, 4).map(function (p, i) {
-      return '<li><button type="button" class="photo" data-photo="' + i + '" aria-label="Open photo: ' + esc(label(i)) + '">' +
-        '<img src="' + esc(url(i)) + '" alt="" loading="lazy" decoding="async"><span class="photo__cap">' + esc(label(i)) + '</span></button></li>';
-    }).join('');
+    /* the photos twice: the second copy only exists to make the loop seamless, so it is hidden from assistive tech and the tab order */
+    var group = function (copy) {
+      return '<div class="slideshow__group"' + (copy ? ' aria-hidden="true"' : '') + '>' + photos.map(function (p, i) {
+        return '<button type="button" class="photo" data-photo="' + i + '"' + (copy ? ' tabindex="-1"' : ' aria-label="Open photo: ' + esc(label(i)) + '"') + '>' +
+          '<img src="' + esc(url(i)) + '" alt="" decoding="async">' + (p[1] ? '<span class="photo__cap">' + esc(p[1]) + '</span>' : '') + '</button>';
+      }).join('') + '</div>';
+    };
+    strip.innerHTML = '<div class="slideshow__track">' + group(false) + group(true) + '</div>';
     openAll.textContent = 'View all ' + photos.length + ' photos';
 
     function show(i) {
@@ -584,12 +588,21 @@
     }
     function open(i) {
       show(i);
+      strip.classList.add('is-paused');
       if (typeof viewer.showModal === 'function') viewer.showModal(); else viewer.setAttribute('open', '');
     }
+    /* a photo opened with the mouse shouldn't keep focus afterwards, or the slideshow would stay paused */
+    viewer.addEventListener('close', function () {
+      strip.classList.remove('is-paused');
+      if (byPointer && strip.contains(document.activeElement)) document.activeElement.blur();
+      byPointer = false;
+    });
 
     strip.addEventListener('click', function (e) {
       var b = e.target.closest('[data-photo]');
-      if (b) open(+b.getAttribute('data-photo'));
+      if (!b) return;
+      byPointer = e.detail > 0;
+      open(+b.getAttribute('data-photo'));
     });
     openAll.addEventListener('click', function () { open(0); });
     viewer.addEventListener('click', function (e) {
