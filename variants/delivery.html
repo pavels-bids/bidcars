@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Delivery map: six interactive versions | BidCars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css?v=15">
+  <link rel="stylesheet" href="logistics.css?v=3">
+  <link rel="stylesheet" href="delivery.css?v=1">
+</head>
+<body class="dv-page">
+  <header class="v-top"><a href="../">&larr; Back to the home page</a><h1>Delivery &amp; pickup map: six interactive versions</h1><p>Versions 1–4 are animated 2D maps; 5 and 6 are real-time 3D with car carriers driving across Europe. All use the same delivery countries, ports and hubs.</p></header>
+  <main>
+    <section class="dv"><div class="v-label"><b>Version 1</b><span>Globe</span><em>The ocean leg: the globe turns between the US and Europe while routes travel to the ports. Drag to spin.</em></div><div class="dv__body" data-variant="globe"></div></section>
+    <section class="dv"><div class="v-label"><b>Version 2</b><span>Zones map</span><em>Closest to today’s map: zones, live truck routes, and the list and map highlight each other on hover.</em></div><div class="dv__body" data-variant="zones"></div></section>
+    <section class="dv"><div class="v-label"><b>Version 3</b><span>Route planner</span><em>Pick a country and watch the whole journey: ship to Rotterdam, then the truck to the door.</em></div><div class="dv__body" data-variant="planner"></div></section>
+    <section class="dv"><div class="v-label"><b>Version 4</b><span>Signal map</span><em>Dotted hi-tech map: a pulse spreads from Rotterdam, dots react to the pointer, filters switch the layers.</em></div><div class="dv__body" data-variant="signal"></div></section>
+    <section class="dv"><div class="v-label"><b>Version 5</b><span>3D model, daylight</span><em>Real-time 3D: raised countries and car carriers driving from Rotterdam. Drag to orbit, click a country to fly to it.</em></div><div class="dv__body" data-variant3d="day"></div></section>
+    <section class="dv"><div class="v-label"><b>Version 6</b><span>3D night operations</span><em>Real-time 3D at night: glowing borders, carriers with headlights, and a camera that can follow a truck.</em></div><div class="dv__body" data-variant3d="night"></div></section>
+  </main>
+  <script type="module" src="delivery.js?v=1"></script>
+  <script type="module" src="delivery3d.js?v=1"></script>
+</body>
+</html>

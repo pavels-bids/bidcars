@@ -30,6 +30,7 @@ python3 -m http.server 8000
 - **Lot photos**: only the BMW M3 and Mercedes G-Class lots have photos. For any other lot, add `assets/lots/<folder>/1.jpg`, `2.jpg`, … and set `photoDir` and `photoCount` on that lot in `js/data.js`.
 - **Popular makes**: the makes and lot counts in `POPULAR_MAKES` (`js/data.js`) are sample numbers; `FEATURED_MAKES` lists which makes get the large tiles. Other layouts and placements are in `variants/makes.html` and `variants/makes-in-context.html`.
 - **Logistics section**: photos load from `https://bid.cars/img/upd/home/` (see `GALLERY` in `js/data.js`); the step texts and photo captions are draft copy. Alternative layouts are in `variants/logistics.html`.
+- **Delivery map (not on the home page yet)**: six interactive versions are in `variants/delivery.html`. Country shapes come from Natural Earth (public domain, via the `world-atlas` package); the 3D versions use three.js (MIT, vendored in `variants/vendor/`). US departure ports and the capital-city route ends are illustrative.
 - **Data**: everything in `js/data.js` is demo content. Swap `window.BIDCARS_DATA` for real API data in the same shape.
 - **Links**: navigation, "See all" and lot links point to `#`.
 
