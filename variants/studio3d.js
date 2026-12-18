@@ -52,14 +52,16 @@ const ROUTES = [
    THEMES: all light. css values colour the legend and the labels.
    ===================================================================== */
 const THEMES = [
-  { id: 'mint', name: 'Mint & sky', bg: 0xEDF1F6, sea: 0xC6DCF1, home: 0xA6E8CA, eu: 0xA9BEF7, other: 0xE6E9EE, edgeHome: 0x00A868, edgeEu: 0x3F6FF0, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,214,134,.85)', glowEu: 'rgba(58,140,255,.42)', road: 0x00935C, core: 0x00C781, port: 0x1C6FD1, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#1F4E8C' },
-  { id: 'arctic', name: 'Arctic', bg: 0xF1F5F9, sea: 0xCFE0F0, home: 0x9FE3E0, eu: 0xC7D7F2, other: 0xE3E8EF, edgeHome: 0x00A5A8, edgeEu: 0x5B7FD6, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,196,200,.8)', glowEu: 'rgba(91,127,214,.36)', road: 0x008C90, core: 0x00C2C7, port: 0x3558C8, hub: 0xF08A3C, sun: 0xF4F8FF, text: '#065B5E', textEu: '#2E4A94' },
-  { id: 'brand', name: 'BidCars blue', bg: 0xEEF3F9, sea: 0xDDE6EF, home: 0x9CCDF8, eu: 0xD3DCE8, other: 0xE8ECF1, edgeHome: 0x1F86DB, edgeEu: 0x8FA2BA, edgeOther: 0xFFFFFF, glowHome: 'rgba(36,154,243,.85)', glowEu: 'rgba(120,140,170,.3)', road: 0x1668B5, core: 0x249AF3, port: 0x10243C, hub: 0xF0A02C, sun: 0xFFFFFF, text: '#0F4C86', textEu: '#4A5A70' },
-  { id: 'sand', name: 'Warm sand', bg: 0xF4F1EC, sea: 0xC9DDEE, home: 0xA4E6C6, eu: 0xA9CBF6, other: 0xE9DCC8, edgeHome: 0x00A868, edgeEu: 0x2F8CFF, edgeOther: 0xFFF7EA, glowHome: 'rgba(0,205,125,.75)', glowEu: 'rgba(58,140,255,.4)', road: 0x00935C, core: 0x00C781, port: 0x1C6FD1, hub: 0xD9822B, sun: 0xFFE1BF, text: '#075C3B', textEu: '#1F4E8C' },
-  { id: 'lavender', name: 'Lavender', bg: 0xF3F1F8, sea: 0xCFDCF1, home: 0xAEEBCD, eu: 0xCFC4F2, other: 0xE2DFEA, edgeHome: 0x00A868, edgeEu: 0x7C5CD6, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,210,130,.8)', glowEu: 'rgba(124,92,214,.4)', road: 0x00935C, core: 0x00C781, port: 0x5B3FC4, hub: 0xE7862B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#4B36A0' },
-  { id: 'mono', name: 'Mono + green', bg: 0xF4F5F7, sea: 0xD6DEE7, home: 0x8FE3BC, eu: 0xD5DAE1, other: 0xE8EAEE, edgeHome: 0x00A868, edgeEu: 0x8E99A8, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,214,134,.9)', glowEu: 'rgba(120,130,145,.25)', road: 0x00935C, core: 0x00C781, port: 0x1B2430, hub: 0x1B2430, sun: 0xFFFFFF, text: '#075C3B', textEu: '#4A5563' },
-  { id: 'coral', name: 'Coral & teal', bg: 0xF6F2EF, sea: 0xCBE0EA, home: 0x9BE0D2, eu: 0xF7C9B8, other: 0xE6E1DC, edgeHome: 0x0E9C8A, edgeEu: 0xE5673F, edgeOther: 0xFFFFFF, glowHome: 'rgba(14,180,160,.8)', glowEu: 'rgba(229,103,63,.36)', road: 0x0B8777, core: 0x14BFA8, port: 0xC8481F, hub: 0x7A4BD0, sun: 0xFFF4E8, text: '#07594F', textEu: '#9A3A18' },
-  { id: 'glow', name: 'Daylight glow', bg: 0xD9E3EE, sea: 0xB9D0E6, home: 0x86D9B2, eu: 0x97BFEE, other: 0xC4CEDA, edgeHome: 0x8CFFD0, edgeEu: 0xA8D4FF, edgeOther: 0xE9EEF4, hdr: true, glowHome: 'rgba(0,224,140,.9)', glowEu: 'rgba(70,150,255,.5)', road: 0x00A86B, core: 0xC4FFE6, port: 0x1C6FD1, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#064E33', textEu: '#1A4279' }
+  /* In every theme the sea is clearly blue and fills the view to the horizon, countries we don't serve are a
+     neutral land colour that can't be mistaken for water, and pickup countries are never blue. */
+  { id: 'mint', name: 'Atlas', sea: 0xB9D6F2, home: 0x8FE0B4, eu: 0xF4E3AE, other: 0xE7E3DB, edgeHome: 0x00A05F, edgeEu: 0xD19A1A, glowHome: 'rgba(0,200,120,.8)', glowEu: 'rgba(225,170,40,.4)', road: 0x008F58, core: 0x00C27A, port: 0x16365F, hub: 0xE2572B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#7A5708' },
+  { id: 'violet', name: 'Mint & violet', sea: 0xBDD8F3, home: 0x9BE4C1, eu: 0xD2C5F5, other: 0xEAE7EF, edgeHome: 0x00A868, edgeEu: 0x7A5CE0, glowHome: 'rgba(0,210,130,.8)', glowEu: 'rgba(124,92,214,.4)', road: 0x00935C, core: 0x00C781, port: 0x2B2A6B, hub: 0xE7862B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#4B36A0' },
+  { id: 'brand', name: 'BidCars blue', sea: 0xD3E3EC, home: 0x5CAEF2, eu: 0xF0DDB4, other: 0xECECE8, edgeHome: 0x0F6FC4, edgeEu: 0xC9972A, glowHome: 'rgba(36,154,243,.85)', glowEu: 'rgba(215,165,60,.36)', road: 0x0B5DA8, core: 0xFFFFFF, port: 0x10243C, hub: 0xE2572B, sun: 0xFFFFFF, text: '#0A3F73', textEu: '#7A5708' },
+  { id: 'sand', name: 'Warm sand', sea: 0xBFD8EC, home: 0x97DBB3, eu: 0xF2C7A2, other: 0xEADFCB, edgeHome: 0x00A060, edgeEu: 0xD9772B, glowHome: 'rgba(0,200,120,.75)', glowEu: 'rgba(220,120,50,.36)', road: 0x008F58, core: 0x00C27A, port: 0x16365F, hub: 0x7A4BD0, sun: 0xFFE4C6, text: '#075C3B', textEu: '#8A4310' },
+  { id: 'coral', name: 'Coral & teal', sea: 0xC6DFEA, home: 0x86D8C8, eu: 0xF7C2B0, other: 0xE9E4DE, edgeHome: 0x0A9482, edgeEu: 0xE5673F, glowHome: 'rgba(14,180,160,.8)', glowEu: 'rgba(229,103,63,.36)', road: 0x0B8777, core: 0x14BFA8, port: 0x123B4A, hub: 0x7A4BD0, sun: 0xFFF4E8, text: '#07594F', textEu: '#9A3A18' },
+  { id: 'mono', name: 'Mono + green', sea: 0xCBD9E8, home: 0x80DDB0, eu: 0xBCC3CE, other: 0xEFF0F2, edgeHome: 0x00A868, edgeEu: 0x6F7B8C, glowHome: 'rgba(0,214,134,.9)', glowEu: 'rgba(100,112,130,.3)', road: 0x00935C, core: 0x00C781, port: 0x1B2430, hub: 0x1B2430, sun: 0xFFFFFF, text: '#075C3B', textEu: '#3E4855' },
+  { id: 'deep', name: 'Deep sea', sea: 0x93BFEA, home: 0xA9EDCB, eu: 0xFBEDC4, other: 0xF3F0EA, edgeHome: 0x00A868, edgeEu: 0xD9A520, glowHome: 'rgba(120,255,200,.75)', glowEu: 'rgba(255,225,140,.45)', road: 0x008F58, core: 0x00C27A, port: 0x0E2747, hub: 0xE2572B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#7A5708' },
+  { id: 'glow', name: 'Daylight glow', sea: 0xAECBE6, home: 0x86D9B2, eu: 0xEBDCA6, other: 0xD9D6CF, edgeHome: 0x8CFFD0, edgeEu: 0xFFE9A0, hdr: true, glowHome: 'rgba(0,224,140,.9)', glowEu: 'rgba(240,190,60,.5)', road: 0x00A86B, core: 0xC4FFE6, port: 0x16365F, hub: 0xE2572B, sun: 0xFFFFFF, text: '#064E33', textEu: '#6B4C06' }
 ];
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
@@ -69,8 +71,8 @@ const SLIDERS = [
   ['height', 'Country height', 0.2, 3, 0.05, 0.2], ['glow', 'Glow', 0, 2, 0.05, 0.9], ['halo', 'Colour halo on water', 0, 1.5, 0.05, 0.5], ['shadow', 'Shadow strength', 0, 1.6, 0.05, 1.6],
   ['zoom', 'Zoom', 0.5, 1.8, 0.02, 1], ['tilt', 'Camera tilt', 0.15, 1.3, 0.01, 0.96], ['spin', 'Camera sway', 0, 2, 0.05, 1]
 ];
-const TOGGLES = [['labelsC', 'Country names', true], ['labelsP', 'Port and hub labels', true], ['flow', 'Light pulses on roads', true], ['returns', 'Empty trucks driving back', true]];
-const TRUCKS = [['boxBlue', 'Blue enclosed'], ['box', 'White enclosed'], ['carrier', 'Open carrier'], ['mixed', 'Mixed fleet']];
+const TOGGLES = [['labelsC', 'Country names', true], ['labelsP', 'Port and hub labels', true], ['flow', 'Light pulses on roads', true]];
+const TRUCKS = [['mixed', 'Blue and white'], ['boxBlue', 'Blue only'], ['box', 'White only']];
 const DEFAULTS = { theme: 'mint', truckLook: 'mixed' }; SLIDERS.forEach((s) => { DEFAULTS[s[0]] = s[5]; }); TOGGLES.forEach((t) => { DEFAULTS[t[0]] = t[2]; });
 const KEY = 'bidcars-map-studio';
 const load = () => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } };
@@ -86,7 +88,7 @@ function ui() {
     '<div class="st-topright"><div class="fl-seg" role="group" aria-label="Camera"><button type="button" data-cam="overview" aria-pressed="true">Overview</button><button type="button" data-cam="follow" aria-pressed="false">Follow a truck</button></div><button type="button" class="st-gear" aria-expanded="true" aria-controls="st-settings">Settings</button></div>' +
     '<div class="fl-glass st-read"><div class="fl-readout" aria-live="polite"></div></div>' +
     '<section class="st-settings" id="st-settings" aria-label="Map settings"><h3>Colour theme</h3><div class="st-themes" role="group" aria-label="Colour theme">' +
-    THEMES.map((t) => '<button type="button" data-theme="' + t.id + '" title="' + esc(t.name) + '"><span style="background:' + hex(t.sea) + '"><i style="background:' + hex(t.home) + ';border-color:' + hex(t.edgeHome === 0x8CFFD0 ? 0x00A868 : t.edgeHome) + '"></i><i style="background:' + hex(t.eu) + ';border-color:' + hex(t.edgeEu === 0xA8D4FF ? 0x2F8CFF : t.edgeEu) + '"></i></span>' + esc(t.name) + '</button>').join('') + '</div>' +
+    THEMES.map((t) => '<button type="button" data-theme="' + t.id + '" title="' + esc(t.name) + '"><span style="background:' + hex(t.sea) + '"><i style="background:' + hex(t.home) + ';border-color:' + hex(t.hdr ? 0x00A868 : t.edgeHome) + '"></i><i style="background:' + hex(t.eu) + ';border-color:' + hex(t.hdr ? 0xD9A520 : t.edgeEu) + '"></i></span>' + esc(t.name) + '</button>').join('') + '</div>' +
     '<h3>Trucks</h3><div class="st-pills" role="group" aria-label="Truck type">' + TRUCKS.map((t) => '<button type="button" data-look="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
     SLIDERS.slice(0, 4).map(slider).join('') + '<h3>Map</h3>' + SLIDERS.slice(4, 8).map(slider).join('') + '<h3>Camera</h3>' + SLIDERS.slice(8).map(slider).join('') +
     '<h3>Show</h3>' + TOGGLES.map((t) => '<label class="st-check"><input type="checkbox" data-toggle="' + t[0] + '"><span>' + t[1] + '</span></label>').join('') +
@@ -180,17 +182,27 @@ async function build(root) {
   function buildFleet() {
     fleet.forEach((k) => { scene.remove(k.tractor, k.trailer); [k.tractor, k.trailer].forEach((g) => g.traverse((o) => { if (o.geometry) o.geometry.dispose(); })); });
     fleet = []; routes.forEach((r) => { r.trucks = []; });
-    const looks = S.truckLook === 'mixed' ? ['boxBlue', 'carrier', 'box'] : [S.truckLook];
+    const looks = S.truckLook === 'boxBlue' || S.truckLook === 'box' ? [S.truckLook] : ['boxBlue', 'box'];
+    let id = 0;
     routes.forEach((r, ri) => {
-      const out = Math.max(1, Math.round(r.len / 5.5 * r.w * S.traffic)), back = S.returns ? Math.max(1, Math.round(out * 0.6)) : 0, gap = 2.2, span = r.len + gap;
-      for (let i = 0; i < out + back; i++) {
-        const outbound = i < out, look = looks[(ri + i) % looks.length], m = buildTruck(mats(look), look, { loaded: outbound, seed: ri * 3 + i });
+      const count = Math.max(1, Math.round(r.len / 5.5 * r.w * S.traffic));
+      for (let i = 0; i < count; i++) {
+        const look = looks[(ri + i) % looks.length], m = buildTruck(mats(look), look, { seed: ri * 3 + i });
         m.tractor.add(blob(0.95, 0.9, 0.26)); m.trailer.add(blob(1.0, 1.75, -0.44));
         scene.add(m.tractor, m.trailer);
-        const k = Object.assign(m, { route: r, dir: outbound ? 1 : -1, off: (outbound ? i / out : (i - out) / back) * span + (outbound ? 0 : span * 0.37) + ri * 1.7, span, s: 0, pos: new THREE.Vector3(), bob: Math.random() * 6, dist: Math.random() * 40 });
+        /* every truck starts somewhere along its own route, heading away from the port; the traffic rules below sort out the spacing */
+        /* start somewhere along its own route where there is room; if the road is full, wait at the port for a slot */
+        const k = Object.assign(m, { id: id++, route: r, d: 0, v: 0, wait: 0, on: false, cruise: 0.9 + Math.random() * 0.2, pos: new THREE.Vector3(), hx: 0, hz: 1, bob: Math.random() * 6 });
+        const room = 1.39 * S.truck * 2.4, spot = new THREE.Vector3(), dir = new THREE.Vector3();
+        for (let tries = 0; tries < 14 && !k.on; tries++) {
+          const d = (0.06 + 0.88 * Math.random()) * r.len; r.flat.getPointAt(d / r.len, spot);
+          if (fleet.every((o) => !o.on || Math.hypot(o.pos.x - spot.x, o.pos.z - spot.z) > room)) { r.flat.getTangentAt(d / r.len, dir); k.d = d; k.pos.copy(spot); k.hx = dir.x; k.hz = dir.z; k.on = true; }
+        }
+        if (!k.on) k.wait = 0.5 + Math.random() * 6;
         r.trucks.push(k); fleet.push(k);
       }
     });
+    root.fleet = fleet; /* handy for inspecting the traffic from the console */
   }
 
   /* ---- pins and labels ---- */
@@ -199,7 +211,8 @@ async function build(root) {
   const tag = (text, pos, cls, base) => { const el = document.createElement('span'); el.className = 'fl-tag ' + cls; el.textContent = text; labels.appendChild(el); const g = { el, pos, base, y0: pos.y - base, kind: cls.indexOf('country') !== -1 ? 'C' : 'P' }; tags.push(g); return el; };
   const pin = (p, hub) => { const base = hub ? HT.home : HT.eu, m = hub ? hubMat : portMat; const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 8), m), head = new THREE.Mesh(hub ? new THREE.BoxGeometry(0.13, 0.13, 0.13) : new THREE.SphereGeometry(0.085, 24, 18), m); stem.castShadow = head.castShadow = true; if (hub) head.rotation.y = 0.78; scene.add(stem, head); pins.push({ p, base, stem, head, name: p[0] }); tag(p[0], at(p[1], p[2], base + 0.82), hub ? 'fl-tag--hub' : 'fl-tag--port', base); };
   PORTS.forEach((p) => pin(p, false)); HUBS.forEach((p) => pin(p, true));
-  const NAME_AT = { Poland: [52.9, 20.4], Austria: [47.45, 14.3], Belgium: [50.45, 4.9], Czechia: [49.5, 15.4], Denmark: [56.1, 9.3], Germany: [50.4, 10.2], Luxembourg: [49.85, 6.6], Netherlands: [52.75, 6.1], Slovakia: [48.75, 19.6], France: [46.7, 2.4], Spain: [40.3, -3.6], Portugal: [39.7, -8.1], Italy: [43.0, 12.4], Ireland: [53.2, -8.0], Sweden: [59.2, 15.0], Hungary: [47.1, 19.4], Romania: [45.9, 24.9], Bulgaria: [42.7, 25.3], Greece: [39.6, 21.9], Croatia: [45.5, 16.3], Lithuania: [55.4, 24.4], Latvia: [56.9, 25.2], Estonia: [58.7, 25.6] };
+  const NAME_AT = { Poland: [52.9, 20.4], Austria: [47.45, 14.3], Belgium: [50.45, 4.9], Czechia: [49.5, 15.4], Denmark: [56.1, 9.3], Germany: [50.4, 10.2], Luxembourg: [49.85, 6.6], Netherlands: [52.75, 6.1], Slovakia: [48.75, 19.6], France: [46.7, 2.4], Spain: [40.3, -3.6], Portugal: [39.7, -8.1], Italy: [43.0, 12.4], Ireland: [53.2, -8.0], Sweden: [59.2, 15.0], Hungary: [47.1, 19.4], Romania: [45.9, 24.9], Bulgaria: [42.7, 25.3], Greece: [39.6, 21.9], Croatia: [45.5, 16.3], Lithuania: [55.4, 24.4], Latvia: [56.9, 25.2], Estonia: [58.7, 25.6],
+    Norway: [60.6, 8.6], 'United Kingdom': [52.8, -1.6], Switzerland: [46.8, 8.2], Ukraine: [49.3, 31.2], Belarus: [53.6, 27.9], Serbia: [44.1, 20.9], Finland: [62.3, 26.0] };
   const nameTags = {}; Object.keys(NAME_AT).forEach((n) => { const z = zoneOf(n); nameTags[n] = tag(label(n), at(NAME_AT[n][0], NAME_AT[n][1], HT[z] + 0.03), 'fl-tag--country fl-tag--' + z, HT[z]); });
 
   /* ---- post-processing ---- */
@@ -211,14 +224,15 @@ async function build(root) {
   function applyTheme() {
     T = THEMES.filter((t) => t.id === S.theme)[0] || THEMES[0];
     const k = T.hdr ? 1.9 : 1;
-    scene.background.setHex(T.bg); scene.fog.color.setHex(T.bg); seaMat.color.setHex(T.sea); sun.color.setHex(T.sun);
+    /* the haze at the horizon is a paler shade of the sea, so water runs to the edge of the view instead of fading to white */
+    const haze = new THREE.Color(T.sea).lerp(new THREE.Color(0xFFFFFF), 0.3); scene.background.copy(haze); scene.fog.color.copy(haze); seaMat.color.setHex(T.sea); sun.color.setHex(T.sun);
     Object.values(slabs).forEach((g) => { g.userData.base = new THREE.Color(T[g.userData.zone]); });
-    edgeMat.home.color.setHex(T.edgeHome).multiplyScalar(k); edgeMat.eu.color.setHex(T.edgeEu).multiplyScalar(T.hdr ? 1.55 : 1); edgeMat.other.color.setHex(T.other).offsetHSL(0, 0.04, -0.24); edgeMat.other.opacity = 1; /* neighbours get a clearly darker outline */
+    edgeMat.home.color.setHex(T.edgeHome).multiplyScalar(k); edgeMat.eu.color.setHex(T.edgeEu).multiplyScalar(T.hdr ? 1.55 : 1); edgeMat.other.color.setHex(T.other).offsetHSL(0, 0.05, -0.3); edgeMat.other.opacity = 1; /* neighbours get a clearly darker outline */
     routes.forEach((r) => { r.bed.material.color.setHex(T.road); r.core.material.color.setHex(T.core).multiplyScalar(T.hdr ? 2.2 : 1.12); });
     Object.values(ends).forEach((e) => e.mesh.material.color.setHex(T.core).multiplyScalar(T.hdr ? 2.2 : 1.12));
     portMat.color.setHex(T.port); portMat.emissive.setHex(T.port); portMat.emissiveIntensity = 0.25; hubMat.color.setHex(T.hub); hubMat.emissive.setHex(T.hub); hubMat.emissiveIntensity = 0.25;
     paintGlow(T);
-    const css = { '--z-home': hex(T.home), '--z-home-edge': hex(T.hdr ? 0x00A868 : T.edgeHome), '--z-eu': hex(T.eu), '--z-eu-edge': hex(T.hdr ? 0x2F8CFF : T.edgeEu), '--z-port': hex(T.port), '--z-hub': hex(T.hub), '--z-route': hex(T.hdr ? 0x00C781 : T.core), '--z-text': T.text, '--z-text-eu': T.textEu, '--z-bg': hex(T.bg) };
+    const css = { '--z-home': hex(T.home), '--z-home-edge': hex(T.hdr ? 0x00A868 : T.edgeHome), '--z-eu': hex(T.eu), '--z-eu-edge': hex(T.hdr ? 0xD9A520 : T.edgeEu), '--z-port': hex(T.port), '--z-hub': hex(T.hub), '--z-route': hex(T.hdr || T.core === 0xFFFFFF ? T.road : T.core), '--z-text': T.text, '--z-text-eu': T.textEu };
     Object.keys(css).forEach((n) => frame.style.setProperty(n, css[n]));
     $$('[data-theme]', root).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-theme') === T.id)));
     applyLook(); paint();
@@ -279,7 +293,7 @@ async function build(root) {
     else { cam.goal.copy(HOMEVIEW); cam.goalDist = cam.baseDist; }
     paint(); kick();
   }
-  const lead = (r) => r.trucks.filter((t) => t.dir > 0 && t.on).sort((a, b) => a.s - b.s)[0] || r.trucks[0];
+  const lead = (r) => r.trucks.filter((t) => t.on && !t.wait).sort((a, b) => a.d - b.d)[0] || r.trucks[0];
   function setFollow(truck) { cam.follow = truck; cam.since = clock; if (truck) focus = null; $$('[data-cam]', root).forEach((b) => b.setAttribute('aria-pressed', String((b.getAttribute('data-cam') === 'follow') === !!truck))); if (!truck) { cam.goal.copy(HOMEVIEW); cam.goalDist = cam.baseDist; } paint(); kick(); }
 
   /* ---- controls ---- */
@@ -298,32 +312,50 @@ async function build(root) {
   root.addEventListener('input', (e) => {
     const i = e.target;
     if (i.hasAttribute('data-key')) { const k = i.getAttribute('data-key'); S[k] = +i.value; syncControls(); if (k === 'height' || k === 'road') applyHeight(); if (k === 'traffic') { clearTimeout(fleetTimer); fleetTimer = setTimeout(() => { buildFleet(); kick(); }, 180); } applyLook(); }
-    else if (i.hasAttribute('data-toggle')) { const k = i.getAttribute('data-toggle'); S[k] = i.checked; if (k === 'returns') buildFleet(); applyLook(); }
+    else if (i.hasAttribute('data-toggle')) { S[i.getAttribute('data-toggle')] = i.checked; applyLook(); }
     else return;
     save(S); kick();
   });
 
   /* ---- frame loop ---- */
-  const p = new THREE.Vector3(), tan = new THREE.Vector3(), q = new THREE.Vector3(), tq = new THREE.Vector3(), v = new THREE.Vector3();
+  const p = new THREE.Vector3(), tan = new THREE.Vector3(), q = new THREE.Vector3(), v = new THREE.Vector3();
   const drive = (s) => { const a = 0.07; if (s < a) return [s * s / (2 * a) / (1 - a), s / a, false]; if (s > 1 - a) { const r = 1 - s; return [1 - r * r / (2 * a) / (1 - a), r / a, true]; } return [(s - a / 2) / (1 - a), 1, false]; };
   loop = animate(host, (t, dt) => {
     clock = t; flowTex.offset.x = -t * 0.55;
-    const SC = S.truck, LANE = 0.042 * Math.max(0.5, S.road) * Math.max(0.7, SC / 0.4);
+    const SC = S.truck, LEN = 1.39 * SC, GAP = LEN * 1.15, SOFT = LEN * 1.7, step = Math.min(dt, 0.05);
+    /* Traffic. All trucks drive one way, from a port to their destination. Each looks at the trucks close ahead of it,
+       on its own road or one merging into it, and eases off so there is always a gap; at a merge the one behind gives way. */
     for (const k of fleet) {
-      const r = k.route; k.dist += dt * 0.62 * S.speed;
-      const d = (k.dist + k.off) % k.span, s = d / r.len; k.on = s <= 1 && !r.dim; k.tractor.visible = k.trailer.visible = k.on; k.s = s; if (!k.on) continue;
-      const [e, speed, braking] = drive(s), u = k.dir > 0 ? e : 1 - e;
-      r.flat.getPointAt(u, p); r.flat.getTangentAt(u, tan).multiplyScalar(k.dir); p.x += -tan.z * LANE; p.z += tan.x * LANE;
-      const pop = clamp(Math.min(s, 1 - s) / 0.012, 0, 1) * SC; k.tractor.scale.setScalar(pop); k.trailer.scale.setScalar(pop);
-      p.y = yAt(r, u) + 0.012 + Math.sin(t * 11 + k.bob) * 0.003 * SC * speed * Math.min(1, S.speed);
-      const ub = clamp(u - k.dir * (k.trailerLen * SC) / r.len, 0, 1); r.flat.getPointAt(ub, q); r.flat.getTangentAt(ub, tq).multiplyScalar(k.dir); q.x += -tq.z * LANE; q.z += tq.x * LANE; q.y = yAt(r, ub) + 0.012;
+      const r = k.route;
+      if (k.wait > 0) { /* parked out of sight at the port until its departure time and the exit is clear */
+        k.wait -= step * Math.max(0.2, S.speed); k.tractor.visible = k.trailer.visible = false; k.on = false;
+        if (k.wait <= 0) { const sx = r.pts[0].x, sz = r.pts[0].z; if (fleet.some((o) => o !== k && o.on && Math.hypot(o.pos.x - sx, o.pos.z - sz) < GAP + SOFT * 0.45)) k.wait = 0.4; else { k.d = 0; k.v = 0; k.pos.set(sx, 0, sz); k.on = true; } }
+        if (!k.on) continue;
+      }
+      let limit = 1;
+      for (const o of fleet) {
+        if (o === k || !o.on) continue;
+        const dx = o.pos.x - k.pos.x, dz = o.pos.z - k.pos.z, dist = Math.hypot(dx, dz); if (dist > GAP + SOFT || dist < 1e-6) continue;
+        const ahead = (dx * k.hx + dz * k.hz) / dist, same = o.hx * k.hx + o.hz * k.hz; if ((ahead < 0.35 && dist > LEN * 0.5) || same < 0.2) continue;
+        const mutual = (-dx * o.hx - dz * o.hz) / dist > 0.35; if ((mutual || dist < LEN * 0.5) && k.id < o.id) continue; /* side by side at a merge: the lower number goes first */
+        limit = Math.min(limit, clamp((dist - GAP) / SOFT, 0, 1));
+      }
+      const toEnd = r.len - k.d, target = 0.62 * S.speed * k.cruise * limit * clamp(toEnd / (LEN * 1.6) + 0.12, 0.12, 1);
+      const braking = target < k.v - 0.002;
+      k.v += clamp(target - k.v, -1.6 * step, 0.5 * step); k.v = Math.max(0, k.v); k.d += k.v * step;
+      if (k.d >= r.len) { k.wait = 1.5 + Math.random() * 5; k.on = false; k.tractor.visible = k.trailer.visible = false; continue; }
+      const u = k.d / r.len, show = !r.dim; k.tractor.visible = k.trailer.visible = show;
+      r.flat.getPointAt(u, p); r.flat.getTangentAt(u, tan); k.hx = tan.x; k.hz = tan.z;
+      const pop = clamp(Math.min(k.d, toEnd) / (LEN * 0.6), 0, 1) * SC; k.tractor.scale.setScalar(pop); k.trailer.scale.setScalar(pop);
+      p.y = yAt(r, u) + 0.012 + Math.sin(t * 11 + k.bob) * 0.003 * SC * Math.min(1, k.v * 2);
+      const ub = clamp(u - (k.trailerLen * SC) / r.len, 0, 1); r.flat.getPointAt(ub, q); q.y = yAt(r, ub) + 0.012;
       k.tractor.position.copy(p); k.tractor.lookAt(p.x + tan.x, p.y + (p.y - q.y) * 0.5, p.z + tan.z);
       k.trailer.position.copy(p); k.trailer.lookAt(p.x + (p.x - q.x), p.y + (p.y - q.y), p.z + (p.z - q.z));
       k.tail.color.setRGB(braking ? 3.2 : 1.1, braking ? 0.25 : 0.12, 0.08); k.pos.copy(p);
     }
     let ei = 0; Object.values(ends).forEach((e) => { e.mesh.scale.setScalar((1 + 0.25 * Math.sin(t * 2.4 + ei++)) * Math.max(0.6, S.road)); });
     if (cam.follow) {
-      if (!cam.follow.on || t - cam.since > 14) { cam.follow = lead(routes[(routes.indexOf(cam.follow.route) + 1) % routes.length]); cam.since = t; }
+      if (!cam.follow.on || cam.follow.route.dim || t - cam.since > 14) { cam.follow = lead(routes[(routes.indexOf(cam.follow.route) + 1) % routes.length]); cam.since = t; }
       cam.goal.copy(cam.follow.pos).setY(0); cam.goalDist = 4.6 * Math.max(0.6, S.truck / 0.4);
       read.innerHTML = '<i class="sw sw--route"></i><b>' + esc(cam.follow.route.from.replace(/, [A-Z]{2}$/, '')) + ' → ' + esc(cam.follow.route.to) + '</b><span>Home delivery in ' + esc(label(cam.follow.route.country)) + '</span>';
     } else if (!focus) cam.goalDist = cam.baseDist;
