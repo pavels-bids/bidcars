@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>3D delivery map: six layouts | BidCars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css?v=15">
+  <link rel="stylesheet" href="logistics.css?v=3">
+  <link rel="stylesheet" href="delivery.css?v=1">
+  <link rel="stylesheet" href="fleet.css?v=1">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body class="dv-page">
+  <header class="v-top"><a href="delivery.html">&larr; First round: all six map ideas</a><h1>3D delivery map: six layouts</h1><p>All built on the night version you picked. Each has a legend, country names, smaller and more detailed trucks that drive real road corridors in two directions, and soft shadows. Drag any map to look around.</p></header>
+  <main>
+    <section class="dv"><div class="v-label"><b>Version A</b><span>Light · legend panel on the left</span><em>White theme with green and blue glow around the zones. Open car carriers.</em></div><div class="dv__body" data-fleet="a"></div></section>
+    <section class="dv"><div class="v-label"><b>Version B</b><span>Light · full-width map with floating cards</span><em>Legend and details float over the map as glass cards. Enclosed BidCars transporters. Can follow a truck.</em></div><div class="dv__body" data-fleet="b"></div></section>
+    <section class="dv"><div class="v-label"><b>Version C</b><span>Blueprint · panel on the right</span><em>Almost white, drawn like a technical model: flat camera, thin coloured outlines, matte white trucks.</em></div><div class="dv__body" data-fleet="c"></div></section>
+    <section class="dv"><div class="v-label"><b>Version D</b><span>Night · with legend and labels</span><em>The version you liked, now explained: legend, every country named, graphite carriers with headlights.</em></div><div class="dv__body" data-fleet="d"></div></section>
+    <section class="dv"><div class="v-label"><b>Version E</b><span>Warm atlas · legend in a top bar</span><em>Sand-coloured land under a low warm sun with longer shadows, like a printed atlas. White enclosed transporters.</em></div><div class="dv__body" data-fleet="e"></div></section>
+    <section class="dv"><div class="v-label"><b>Version F</b><span>Light · live departures board</span><em>A board on the right tracks a truck on every route; click a row to ride along. Mixed fleet.</em></div><div class="dv__body" data-fleet="f"></div></section>
+  </main>
+  <script type="module" src="fleet3d.js?v=1"></script>
+</body>
+</html>
