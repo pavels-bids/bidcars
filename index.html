@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/hero-poster.jpg">
-  <link rel="stylesheet" href="css/styles.css?v=17">
+  <link rel="stylesheet" href="css/styles.css?v=18">
   <link rel="stylesheet" href="css/delivery-map.css?v=2">
   <script type="importmap">{ "imports": { "three": "./map/vendor/three.module.min.js" } }</script>
 </head>
@@ -224,8 +224,13 @@
   <footer class="site-footer">
     <div class="footer-proof">
       <div class="footer-proof__lead">
-        <p class="eyebrow">870 reviews</p>
+        <p class="eyebrow">Trusted by buyers</p>
         <h2>Buyers across Europe trust BidCars</h2>
+        <dl class="footer-stats">
+          <div><dt>vehicles delivered in 2026</dt><dd data-tally="4463">4 463</dd></div>
+          <div><dt>customer reviews</dt><dd data-tally="870">870</dd></div>
+          <div><dt>countries with home delivery</dt><dd data-tally="9">9</dd></div>
+        </dl>
         <p>Create a free account, set your budget and bid on Copart and IAAI lots today.</p>
         <div class="footer-proof__actions">
           <a class="btn btn--primary" href="https://bid.cars/en/signup">Start bidding</a>
@@ -247,6 +252,31 @@
             <img src="https://bid.cars/img/upd/opineo.png" alt="Opineo" height="30" loading="lazy">
             <span class="proof-card__score"><span class="stars" aria-hidden="true"></span><b>5.0</b></span>
             <span class="proof-card__n">Based on 203 reviews</span>
+          </a></li>
+      </ul>
+    </div>
+
+    <div class="footer-blog">
+      <div class="footer-blog__head">
+        <h3>From the BidCars blog</h3>
+        <a class="see-all" href="https://bid.cars/en/blog">All articles<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <ul class="posts">
+          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-strony-z-autami" hreflang="pl">
+            <img src="https://bid.cars/images/blog/31/1.jpg" alt="" width="96" height="72" loading="lazy">
+            <span>American car listing sites: trusted places to find a car in the USA</span>
+          </a></li>
+          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-samochody-sportowe" hreflang="pl">
+            <img src="https://bid.cars/images/blog/30/1.jpg" alt="" width="96" height="72" loading="lazy">
+            <span>American sports cars worth importing: top 5</span>
+          </a></li>
+          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-samochody-terenowe" hreflang="pl">
+            <img src="https://bid.cars/images/blog/29/1_1.jpg" alt="" width="96" height="72" loading="lazy">
+            <span>American off-road cars worth bringing over</span>
+          </a></li>
+          <li><a class="post" href="https://bid.cars/pl/blog/auto-z-usa-czy-auto-z-europy" hreflang="pl">
+            <img src="https://bid.cars/images/blog/28/1.jpg" alt="" width="96" height="72" loading="lazy">
+            <span>A car from the USA or from Europe: which to choose?</span>
           </a></li>
       </ul>
     </div>
@@ -319,31 +349,6 @@
       </div>
     </div>
 
-    <div class="footer-blog">
-      <div class="footer-blog__head">
-        <h3>From the BidCars blog</h3>
-        <a class="see-all" href="https://bid.cars/en/blog">All articles<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <ul class="posts">
-          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-strony-z-autami" hreflang="pl">
-            <img src="https://bid.cars/images/blog/31/1.jpg" alt="" width="96" height="72" loading="lazy">
-            <span>American car listing sites: trusted places to find a car in the USA</span>
-          </a></li>
-          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-samochody-sportowe" hreflang="pl">
-            <img src="https://bid.cars/images/blog/30/1.jpg" alt="" width="96" height="72" loading="lazy">
-            <span>American sports cars worth importing: top 5</span>
-          </a></li>
-          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-samochody-terenowe" hreflang="pl">
-            <img src="https://bid.cars/images/blog/29/1_1.jpg" alt="" width="96" height="72" loading="lazy">
-            <span>American off-road cars worth bringing over</span>
-          </a></li>
-          <li><a class="post" href="https://bid.cars/pl/blog/auto-z-usa-czy-auto-z-europy" hreflang="pl">
-            <img src="https://bid.cars/images/blog/28/1.jpg" alt="" width="96" height="72" loading="lazy">
-            <span>A car from the USA or from Europe: which to choose?</span>
-          </a></li>
-      </ul>
-    </div>
-
     <div class="footer-bar">
       <ul class="footer-legal">
         <li><a href="https://bid.cars/en/terms">Terms</a></li>
@@ -361,7 +366,7 @@
   </footer>
 
   <script src="js/data.js?v=15" defer></script>
-  <script src="js/app.js?v=16" defer></script>
+  <script src="js/app.js?v=18" defer></script>
   <script type="module">
     /* The 3D delivery map is heavy, so it is only downloaded when the visitor scrolls near it. */
     const el = document.getElementById('delivery-map');

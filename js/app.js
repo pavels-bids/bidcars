@@ -569,6 +569,43 @@
      Logistics gallery and photo viewer
      ===================================================================== */
   var strip = $('#gallery-strip'), viewer = $('#viewer');
+  /* ---- counters: numbers count up once, when they first come on screen ---- */
+  var spaced = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); };
+  function countUp(el, to, paint) {
+    paint = paint || function (v) { el.textContent = spaced(v); };
+    paint(to);
+    if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; io.disconnect();
+      var t0 = performance.now(), dur = 1400;
+      (function step(now) { var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); paint(to * e); if (k < 1) requestAnimationFrame(step); })(t0);
+    }, { threshold: 0.4 });
+    io.observe(el);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tally]'), function (el) { countUp(el, +el.getAttribute('data-tally')); });
+
+  /* ---- hero counter: vehicles delivered. Placement "a" is live; ?counter=b|c|d shows the alternatives, ?counter=off hides it ---- */
+  (function () {
+    var D = { n: 4463, year: 2026 }, hero = document.querySelector('.hero__inner'); if (!hero) return;
+    var v = (/[?&]counter=([a-d]|off)/.exec(location.search) || [])[1] || 'a', el, num;
+    var mk = function (tag, cls, html) { var e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+    if (v === 'a') { /* first cell of the ratings row */
+      el = mk('li', 'ratings__stat', '<b class="tally"></b><small>vehicles delivered<br>in ' + D.year + '</small>');
+      var r = hero.querySelector('.ratings'); r.insertBefore(el, r.firstChild); num = el.querySelector('b');
+    } else if (v === 'b') { /* live badge in front of the tags above the headline */
+      el = mk('li', 'is-count', '<span><span class="tally"></span> vehicles delivered in ' + D.year + '</span>');
+      var t = hero.querySelector('.hero__tags'); t.insertBefore(el, t.firstChild); num = el.querySelector('.tally');
+    } else if (v === 'c') { /* three key figures between the buttons and the search */
+      el = mk('ul', 'hero__stats', '<li><b class="tally"></b><small>vehicles delivered in ' + D.year + '</small></li><li><b>' + ((window.BIDCARS_DATA || {}).TOTAL || '129 376') + '</b><small>lots on auction now</small></li><li><b>870</b><small>customer reviews</small></li>');
+      hero.querySelector('.hero__cta').after(el); num = el.querySelector('.tally');
+    } else if (v === 'd') { /* odometer under the lead */
+      el = mk('p', 'hero__odo', '<span class="odo" role="img" aria-label="' + spaced(D.n) + '"></span><span>vehicles delivered to European driveways in ' + D.year + '</span>');
+      hero.querySelector('.hero__lead').after(el); var odo = el.querySelector('.odo'), len = String(D.n).length;
+      countUp(odo, D.n, function (x) { var s = ('000000' + Math.round(x)).slice(-len), out = ''; for (var i = 0; i < len; i++) { if (i && (len - i) % 3 === 0) out += '<i class="gap"></i>'; out += '<i>' + s[i] + '</i>'; } odo.innerHTML = out; });
+    }
+    if (num) countUp(num, D.n);
+  })();
+
   /* footer: show the visitor's own time zone, e.g. "(UTC+01:00) Europe/Warsaw" */
   var tzBtn = document.getElementById('footer-tz');
   if (tzBtn) {
