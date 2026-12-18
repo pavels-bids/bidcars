@@ -2,7 +2,9 @@
    Parts: section, map stage, labels, legend swatches, info panel, controls over the map, settings panel, responsive */
 
 /* ---- home page section ---- */
-.delivery { padding: var(--section-gap) 0; }
+.delivery { position: relative; z-index: 1; padding: var(--section-gap) 0 0; margin-bottom: -120px; } /* the map card sits over the top edge of the footer (see --footer-lap) */
+@media (max-width: 860px) { .delivery { margin-bottom: -72px; } }
+.delivery .st-frame { box-shadow: 0 24px 60px rgba(10, 18, 28, .22); }
 .delivery__inner { width: var(--wrap); margin: 0 auto; }
 .delivery__fallback { padding: 28px; border-radius: 24px; border: 1px solid var(--line); background: #fff; }
 .delivery__fallback h2 { margin-bottom: 10px; font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }

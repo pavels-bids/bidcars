@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/hero-poster.jpg">
-  <link rel="stylesheet" href="css/styles.css?v=16">
-  <link rel="stylesheet" href="css/delivery-map.css?v=1">
+  <link rel="stylesheet" href="css/styles.css?v=17">
+  <link rel="stylesheet" href="css/delivery-map.css?v=2">
   <script type="importmap">{ "imports": { "three": "./map/vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -123,7 +123,7 @@
 
         <ul class="ratings" aria-label="Customer ratings">
           <li><span class="ratings__name">Facebook</span><span class="ratings__body"><span class="stars" role="img" aria-label="Rated 4.9 out of 5"></span><b>4.9</b><small>Based on 42 reviews</small></span></li>
-          <li><span class="ratings__name">Google</span><span class="ratings__body"><span class="stars" role="img" aria-label="Rated 4.8 out of 5"></span><b>4.8</b><small>Based on 620 reviews</small></span></li>
+          <li><span class="ratings__name">Google</span><span class="ratings__body"><span class="stars" role="img" aria-label="Rated 4.8 out of 5"></span><b>4.8</b><small>Based on 625 reviews</small></span></li>
           <li><span class="ratings__name">Opineo.pl</span><span class="ratings__body"><span class="stars" role="img" aria-label="Rated 5.0 out of 5"></span><b>5.0</b><small>Based on 203 reviews</small></span></li>
         </ul>
       </div>
@@ -162,6 +162,47 @@
       </ol>
     </section>
 
+    <section class="guide" id="guide" aria-labelledby="guide-title">
+      <div class="guide__inner">
+        <div class="guide__intro">
+          <p class="eyebrow">Buyer's guide</p>
+          <h2 id="guide-title">Importing a car from the USA</h2>
+          <p>What to buy, what it costs and how the car gets from a US auction to your driveway. The short answers are below.</p>
+          <a class="see-all" href="https://bid.cars/en/how-it-works">How it works<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="guide__list">
+          <details class="guide__item" open>
+            <summary><h3>Is it worth importing a car from the USA?</h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p>The American market is one of the largest in the world, so it offers models, trims and engines that rarely reach European showrooms. Cars are often well equipped, and prices at auction can be clearly lower than for the same model sold locally. That combination of choice, equipment and price is why more and more buyers in Europe look across the ocean first.</p>
+          </details>
+          <details class="guide__item">
+            <summary><h3>Which American cars are worth importing?</h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p>Three groups stand out. Premium and luxury cars, where the price difference between the two markets is the largest. Lightly damaged cars sold by insurers, which can be repaired in Europe for less than the saving on the purchase. And classics or models that were never officially sold here.</p>
+          </details>
+          <details class="guide__item">
+            <summary><h3>What does importing a car from the USA cost?</h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p>The final price is more than the winning bid. Plan for the auction fee, transport to the US port, ocean freight, customs duty, excise and VAT, and delivery from the European port. The transport calculator shows these costs for a specific lot before you bid.</p>
+          </details>
+          <details class="guide__item">
+            <summary><h3>US car auctions: IAAI and Copart</h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p>IAAI and Copart are the two largest vehicle auction houses in the United States. Both sell cars from insurers, leasing companies, dealers and private owners, from lightly damaged to fully roadworthy. BidCars brings their lots together in one search, with photos, damage details and sale history.</p>
+          </details>
+          <details class="guide__item">
+            <summary><h3>How bidding works on BidCars</h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p>Set the maximum amount you are ready to pay and the platform bids for you, step by step, up to that limit. You can follow live auctions, use Fast Buy on lots with a fixed price, and check archived sales to see what similar cars sold for.</p>
+          </details>
+          <details class="guide__item">
+            <summary><h3>Delivery to your door and the paperwork</h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p>Winning the auction is only the first step. BidCars arranges pickup from the auction yard, container loading, shipping, customs clearance and transport from the port. Home delivery is available in nine European countries; buyers from the rest of the EU collect their car at one of four ports or two hubs in Poland.</p>
+          </details>
+          <details class="guide__item">
+            <summary><h3>How long does delivery take?</h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p>Timing depends on where the car stands in the US, the sailing schedule and customs. The Delivery times page shows current estimates for each route, and every order has a status page you can follow from purchase to handover.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <section class="delivery" id="delivery" aria-label="Delivery and pickup options">
       <div class="delivery__inner" id="delivery-map" data-delivery-map>
         <div class="delivery__fallback">
@@ -181,15 +222,33 @@
   </main>
 
   <footer class="site-footer">
-    <div class="footer-cta">
-      <div>
-        <h2>Ready to bring your car home?</h2>
-        <p>Bid on Copart and IAAI lots today. We take care of shipping, customs and delivery.</p>
+    <div class="footer-proof">
+      <div class="footer-proof__lead">
+        <p class="eyebrow">870 reviews</p>
+        <h2>Buyers across Europe trust BidCars</h2>
+        <p>Create a free account, set your budget and bid on Copart and IAAI lots today.</p>
+        <div class="footer-proof__actions">
+          <a class="btn btn--primary" href="https://bid.cars/en/signup">Start bidding</a>
+          <a class="btn btn--ghost" href="https://bid.cars/en/calculator">Transport calculator</a>
+        </div>
       </div>
-      <div class="footer-cta__actions">
-        <a class="btn btn--primary" href="#search">Start bidding</a>
-        <a class="btn btn--ghost" href="#">Transport calculator</a>
-      </div>
+      <ul class="proof" aria-label="Customer ratings">
+          <li><a class="proof-card" href="https://bid.cars/opinie/facebook" target="_blank" rel="noopener" aria-label="Facebook: rated 4.9 out of 5, based on 42 reviews">
+            <img src="https://bid.cars/img/upd/fblogo.png" alt="Facebook" height="30" loading="lazy">
+            <span class="proof-card__score"><span class="stars" aria-hidden="true"></span><b>4.9</b></span>
+            <span class="proof-card__n">Based on 42 reviews</span>
+          </a></li>
+          <li><a class="proof-card" href="https://bid.cars/opinie/google" target="_blank" rel="noopener" aria-label="Google: rated 4.8 out of 5, based on 625 reviews">
+            <img src="https://bid.cars/img/upd/google.png" alt="Google" height="30" loading="lazy">
+            <span class="proof-card__score"><span class="stars" aria-hidden="true"></span><b>4.8</b></span>
+            <span class="proof-card__n">Based on 625 reviews</span>
+          </a></li>
+          <li><a class="proof-card" href="https://bid.cars/opinie/opineo" target="_blank" rel="noopener" aria-label="Opineo: rated 5.0 out of 5, based on 203 reviews">
+            <img src="https://bid.cars/img/upd/opineo.png" alt="Opineo" height="30" loading="lazy">
+            <span class="proof-card__score"><span class="stars" aria-hidden="true"></span><b>5.0</b></span>
+            <span class="proof-card__n">Based on 203 reviews</span>
+          </a></li>
+      </ul>
     </div>
 
     <div class="footer-main">
@@ -202,68 +261,93 @@
           <div><dt>Support hours</dt><dd>Monday - Friday, 10:00-22:00 CET</dd></div>
         </dl>
         <ul class="footer-social" aria-label="Follow us">
-          <li><a href="#">Facebook</a></li>
-          <li><a href="#">Instagram</a></li>
-          <li><a href="#">LinkedIn</a></li>
+          <li><a href="https://www.facebook.com/bidcarspl" target="_blank" rel="noopener"><i aria-hidden="true">f</i>Facebook</a></li>
+          <li><a href="https://www.instagram.com/bidcars" target="_blank" rel="noopener"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.8 7.2h.01"/></svg></i>Instagram</a></li>
+          <li><a href="https://linkedin.com/company/bidcars" target="_blank" rel="noopener"><i aria-hidden="true">in</i>LinkedIn</a></li>
         </ul>
       </div>
       <div class="footer-cols">
         <nav class="footer-col" aria-label="Company">
           <h3>Company</h3>
           <ul>
-            <li><a href="#">Blog</a></li>
-            <li><a href="#">About Us</a></li>
-            <li><a href="#">For press</a></li>
-            <li><a href="#">Contact Us</a></li>
+            <li><a href="https://bid.cars/en/blog">Blog</a></li>
+            <li><a href="https://bid.cars/en/about-us">About Us</a></li>
+            <li><a href="https://bid.cars/en/press-office">For press</a></li>
+            <li><a href="https://bid.cars/en/contact">Contact Us</a></li>
           </ul>
         </nav>
         <nav class="footer-col" aria-label="Support">
           <h3>Support</h3>
           <ul>
-            <li><a href="#">FAQ</a></li>
-            <li><a href="#">Before purchase</a></li>
-            <li><a href="#">After purchase</a></li>
-            <li><a href="#">Delivery times</a></li>
-            <li><a href="#">Sale documents</a></li>
-            <li><a href="#">Transport calculator</a></li>
+            <li><a href="https://bid.cars/en/help">FAQ</a></li>
+            <li><a href="https://bid.cars/en/how-it-works">Before purchase</a></li>
+            <li><a href="https://bid.cars/en/schedule">After purchase</a></li>
+            <li><a href="https://bid.cars/en/status">Delivery times</a></li>
+            <li><a href="https://bid.cars/en/sales-documents">Sale documents</a></li>
+            <li><a href="https://bid.cars/en/calculator">Transport calculator</a></li>
           </ul>
         </nav>
         <nav class="footer-col" aria-label="Auctions">
           <h3>Auctions</h3>
           <ul>
-            <li><a href="#">All auctions</a></li>
-            <li class="is-sub"><a href="#">Opened</a></li>
-            <li class="is-sub"><a href="#">Live</a></li>
-            <li class="is-sub"><a href="#">Finished today</a></li>
-            <li class="is-sub"><a href="#">Fast Buy</a></li>
-            <li><a href="#">Archived</a></li>
+            <li><a href="https://bid.cars/en/search/results?search-type=filters&amp;status=All&amp;type=Automobile&amp;year-from=1900&amp;year-to=2027&amp;make=All&amp;model=All&amp;auction-type=All">All auctions</a></li>
+            <li class="is-sub"><a href="https://bid.cars/en/search/results?search-type=filters&amp;status=Active&amp;type=Automobile&amp;year-from=1900&amp;year-to=2027&amp;make=All&amp;model=All&amp;auction-type=All">Opened</a></li>
+            <li class="is-sub"><a href="https://bid.cars/en/search/results?search-type=filters&amp;status=Live&amp;type=Automobile&amp;year-from=1900&amp;year-to=2027&amp;make=All&amp;model=All&amp;auction-type=All">Live</a></li>
+            <li class="is-sub"><a href="https://bid.cars/en/search/results?search-type=filters&amp;status=Ended&amp;type=Automobile&amp;year-from=1900&amp;year-to=2027&amp;make=All&amp;model=All&amp;auction-type=All">Finished today</a></li>
+            <li class="is-sub"><a href="https://bid.cars/en/search/results?search-type=filters&amp;status=Fast-buy&amp;type=Automobile&amp;year-from=1900&amp;year-to=2027&amp;make=All&amp;model=All&amp;auction-type=All">Fast Buy</a></li>
+            <li><a href="https://bid.cars/en/search/archived/results?search-type=filters&amp;status=All&amp;type=Automobile&amp;make=All&amp;model=All&amp;year-from=1900&amp;year-to=2027&amp;auction-type=All">Archived</a></li>
           </ul>
         </nav>
         <nav class="footer-col" aria-label="Popular searches">
           <h3>Popular searches</h3>
           <ul>
-            <li><a href="#">IAAI</a></li>
-            <li><a href="#">Copart</a></li>
-            <li><a href="#">Bidfax</a></li>
-            <li><a href="#">Bidcar</a></li>
-            <li><a href="#">Import USA</a></li>
+            <li><a href="https://bid.cars/en/iaai">IAAI</a></li>
+            <li><a href="https://bid.cars/en/copart">Copart</a></li>
+            <li><a href="https://bid.cars/en/bidfax">Bidfax</a></li>
+            <li><a href="https://bid.cars/en/bidcar">Bidcar</a></li>
+            <li><a href="https://bid.cars/en/import-usa">Import USA</a></li>
           </ul>
         </nav>
         <nav class="footer-col" aria-label="Account">
           <h3>Account</h3>
           <ul>
-            <li><a href="#">Login</a></li>
-            <li><a href="#">Registration</a></li>
-            <li><a href="#">Password recovery</a></li>
+            <li><a href="https://bid.cars/en/login">Login</a></li>
+            <li><a href="https://bid.cars/en/signup">Registration</a></li>
+            <li><a href="https://bid.cars/en/forgot-password">Password recovery</a></li>
           </ul>
         </nav>
       </div>
     </div>
 
+    <div class="footer-blog">
+      <div class="footer-blog__head">
+        <h3>From the BidCars blog</h3>
+        <a class="see-all" href="https://bid.cars/en/blog">All articles<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <ul class="posts">
+          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-strony-z-autami" hreflang="pl">
+            <img src="https://bid.cars/images/blog/31/1.jpg" alt="" width="96" height="72" loading="lazy">
+            <span>American car listing sites: trusted places to find a car in the USA</span>
+          </a></li>
+          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-samochody-sportowe" hreflang="pl">
+            <img src="https://bid.cars/images/blog/30/1.jpg" alt="" width="96" height="72" loading="lazy">
+            <span>American sports cars worth importing: top 5</span>
+          </a></li>
+          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-samochody-terenowe" hreflang="pl">
+            <img src="https://bid.cars/images/blog/29/1_1.jpg" alt="" width="96" height="72" loading="lazy">
+            <span>American off-road cars worth bringing over</span>
+          </a></li>
+          <li><a class="post" href="https://bid.cars/pl/blog/auto-z-usa-czy-auto-z-europy" hreflang="pl">
+            <img src="https://bid.cars/images/blog/28/1.jpg" alt="" width="96" height="72" loading="lazy">
+            <span>A car from the USA or from Europe: which to choose?</span>
+          </a></li>
+      </ul>
+    </div>
+
     <div class="footer-bar">
       <ul class="footer-legal">
-        <li><a href="#">Terms</a></li>
-        <li><a href="#">Privacy and Cookies</a></li>
+        <li><a href="https://bid.cars/en/terms">Terms</a></li>
+        <li><a href="https://bid.cars/en/privacy-policy">Privacy and Cookies</a></li>
       </ul>
       <p class="footer-copy">&copy; 2026 BidCars. All rights reserved.</p>
       <div class="footer-prefs">
@@ -285,7 +369,7 @@
       const io = new IntersectionObserver((entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
-        import('./map/delivery-map.js?v=1').then((m) => m.mount(el)).catch((err) => console.error(err));
+        import('./map/delivery-map.js?v=2').then((m) => m.mount(el)).catch((err) => console.error(err));
       }, { rootMargin: '700px 0px' });
       io.observe(el);
     }

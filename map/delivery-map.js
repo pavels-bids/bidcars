@@ -90,7 +90,7 @@ const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
 /* settings the panel exposes: [key, label, min, max, step, default] */
 const GROUPS = [
-  ['Trucks', [['truck', 'Truck size', 0.15, 1, 0.01, 0.42], ['traffic', 'Number of trucks', 0.2, 2.5, 0.1, 0.2], ['speed', 'Truck speed', 0, 2.5, 0.05, 0.25]]],
+  ['Trucks', [['truck', 'Truck size', 0.15, 1, 0.01, 0.42], ['traffic', 'Number of trucks', 0.2, 2.5, 0.1, 0.2], ['speed', 'Truck speed', 0, 2.5, 0.05, 0.3]]],
   ['Roads', [['road', 'Road width', 0.3, 3, 0.05, 1], ['lineOp', 'Line brightness', 0, 2, 0.05, 1], ['bedW', 'Soft edge width', 0, 4, 0.05, 1], ['bedOp', 'Soft edge strength', 0, 1, 0.02, 0.3], ['ring', 'Destination rings', 0, 2.5, 0.05, 1]]],
   ['Light pulses', [['pulseW', 'Pulse width', 0.3, 4, 0.05, 1], ['pulseLen', 'Pulse length', 0.05, 1, 0.01, 0.45], ['pulseN', 'Pulses per road', 0.1, 2, 0.05, 0.45], ['pulseV', 'Pulse speed', 0, 3, 0.05, 1], ['pulseB', 'Pulse brightness', 0, 2.5, 0.05, 1]]],
   ['Map', [['height', 'Country height', 0.2, 3, 0.05, 0.2], ['glow', 'Glow', 0, 2, 0.05, 0.9], ['halo', 'Colour halo on water', 0, 1.5, 0.05, 0.5], ['shadow', 'Shadow strength', 0, 1.6, 0.05, 1.6]]],
