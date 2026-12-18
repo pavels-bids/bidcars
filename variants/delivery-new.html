@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Delivery section: four different concepts | BidCars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css?v=15">
+  <link rel="stylesheet" href="logistics.css?v=3">
+  <link rel="stylesheet" href="delivery.css?v=1">
+  <link rel="stylesheet" href="fleet.css?v=1">
+  <link rel="stylesheet" href="delivery-new.css?v=1">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body class="dv-page">
+  <header class="v-top"><a href="delivery-3d.html">&larr; Previous round: 3D map layouts</a><h1>Delivery section: four different concepts</h1><p>None of these is a regular map. Each explains the same thing (nine home-delivery countries, four ports, two hubs) in a different way.</p></header>
+  <main>
+    <section class="dv"><div class="v-label"><b>Concept H</b><span>Route network</span><em>Drawn like a metro map: Rotterdam is the hub, each line ends in a delivery country. Hover a line to follow it.</em></div><div class="dv__body" data-new="metro"></div></section>
+    <section class="dv"><div class="v-label"><b>Concept I</b><span>Hex terrain (3D)</span><em>Europe built from hexagonal columns that rise outwards from Rotterdam; taller means home delivery. Drag to orbit.</em></div><div class="dv__body" data-hex></div></section>
+    <section class="dv"><div class="v-label"><b>Concept J</b><span>Distance rings</span><em>A radar centred on Rotterdam: every city sits at its true direction and distance. Hover a city.</em></div><div class="dv__body" data-new="rings"></div></section>
+    <section class="dv"><div class="v-label"><b>Concept K</b><span>Journey film</span><em>A side view of the whole trip: ship, crane, car carrier, your door. Drag the slider, switch to Pickup.</em></div><div class="dv__body" data-new="journey"></div></section>
+  </main>
+  <script type="module" src="delivery-new.js?v=1"></script>
+  <script type="module" src="hex3d.js?v=1"></script>
+</body>
+</html>

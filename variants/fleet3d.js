@@ -18,7 +18,7 @@ const hdr = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
 const C = { rtm: [51.92, 4.3], utr: [52.09, 5.12], arn: [51.98, 5.91], osn: [52.28, 8.05], han: [52.37, 9.73], mag: [52.13, 11.63], ber: [52.52, 13.4], poz: [52.41, 16.93], lodz: [51.76, 19.46],
   ant: [51.22, 4.4], bru: [50.85, 4.35], nam: [50.47, 4.87], ein: [51.44, 5.47], col: [50.94, 6.96], fra: [50.11, 8.68], nur: [49.45, 11.08], plz: [49.75, 13.38], reg: [49.01, 12.1], pas: [48.57, 13.43], lin: [48.31, 14.29], vie: [48.21, 16.37],
   bre: [53.08, 8.8], ham: [53.55, 9.99], kol: [55.49, 9.47], ode: [55.4, 10.39] };
-const ROADS = {
+export const ROADS = {
   Netherlands: [C.rtm, [52.12, 4.62], DEST.Netherlands.slice(1)],
   Belgium: [C.rtm, C.ant, C.bru],
   Luxembourg: [C.rtm, C.ant, C.bru, C.nam, DEST.Luxembourg.slice(1)],
