@@ -1,0 +1,329 @@
+/* Delivery map studio: the chosen 3D map with live settings and colour themes. Preview only. */
+import * as THREE from 'three';
+import { EffectComposer } from './vendor/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from './vendor/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from './vendor/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from './vendor/jsm/postprocessing/OutputPass.js';
+import { RoomEnvironment } from './vendor/jsm/environments/RoomEnvironment.js';
+import { HOME, PORTS, HUBS, DEST, zoneOf, label, loadEurope, animate, esc, clamp } from './delivery-common.js';
+import { truckMaterials, buildTruck } from './fleet-truck.js';
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const X = (lon) => (lon - 10) * 0.62, Z = (lat) => -(lat - 50);
+const at = (lat, lon, y) => new THREE.Vector3(X(lon), y || 0, Z(lat));
+const inRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+
+/* =====================================================================
+   ROUTES. Edit this table to match the real network.
+   from: port name · to: city · country: where the car is delivered · w: how busy (more trucks) · via: [lat, lon] waypoints
+   ===================================================================== */
+const P = { rtm: [51.92, 4.3], ams: [52.37, 4.9], utr: [52.09, 5.12], arn: [51.98, 5.91], osn: [52.28, 8.05], han: [52.37, 9.73], mag: [52.13, 11.63], ber: [52.52, 13.4], poz: [52.41, 16.93], lodz: [51.76, 19.46], waw: [52.23, 21.01],
+  ant: [51.22, 4.4], bru: [50.85, 4.35], nam: [50.47, 4.87], lux: [49.61, 6.13], ein: [51.44, 5.47], col: [50.94, 6.96], fra: [50.11, 8.68], nur: [49.45, 11.08], plz: [49.75, 13.38], prg: [50.08, 14.44], reg: [49.01, 12.1], pas: [48.57, 13.43], lin: [48.31, 14.29], vie: [48.21, 16.37], bra: [48.15, 17.11],
+  brh: [53.54, 8.58], bre: [53.08, 8.8], ham: [53.55, 9.99], kol: [55.49, 9.47], ode: [55.4, 10.39], cph: [55.68, 12.57], lei: [51.34, 12.37], dre: [51.05, 13.74], wro: [51.11, 17.03], kat: [50.26, 19.02], kra: [50.06, 19.94],
+  gdy: [54.45, 18.5], byd: [53.12, 18.0], tor: [53.01, 18.6], elb: [54.16, 19.4], ols: [53.58, 20.28], zil: [49.22, 18.74], ost: [49.82, 18.26], brn: [49.2, 16.6], kla: [55.7, 21.15], kau: [54.9, 23.9], suw: [54.1, 22.93], bia: [53.13, 23.16] };
+const R = 'Rotterdam, NL', B = 'Bremerhaven, DE', G = 'Gdynia, PL', K = 'Klaipeda, LT';
+const ROUTES = [
+  { from: R, to: 'Warsaw', country: 'Poland', w: 2.2, via: [P.rtm, P.utr, P.arn, P.osn, P.han, P.mag, P.ber, P.poz, P.lodz, P.waw] },
+  { from: R, to: 'Poznań', country: 'Poland', w: 1.6, via: [P.rtm, P.utr, P.arn, P.osn, P.han, P.mag, P.ber, P.poz] },
+  { from: R, to: 'Katowice', country: 'Poland', w: 1.4, via: [P.rtm, P.utr, P.arn, P.osn, P.han, P.mag, P.lei, P.dre, P.wro, P.kat] },
+  { from: R, to: 'Kraków', country: 'Poland', w: 1, via: [P.rtm, P.utr, P.arn, P.osn, P.han, P.mag, P.lei, P.dre, P.wro, P.kat, P.kra] },
+  { from: R, to: 'Berlin', country: 'Germany', w: 1.2, via: [P.rtm, P.utr, P.arn, P.osn, P.han, P.mag, P.ber] },
+  { from: R, to: 'Amsterdam', country: 'Netherlands', w: 0.8, via: [P.rtm, [52.12, 4.62], P.ams] },
+  { from: R, to: 'Brussels', country: 'Belgium', w: 0.8, via: [P.rtm, P.ant, P.bru] },
+  { from: R, to: 'Luxembourg', country: 'Luxembourg', w: 0.6, via: [P.rtm, P.ant, P.bru, P.nam, P.lux] },
+  { from: R, to: 'Copenhagen', country: 'Denmark', w: 0.8, via: [P.rtm, P.utr, P.arn, P.osn, P.bre, P.ham, P.kol, P.ode, P.cph] },
+  { from: R, to: 'Prague', country: 'Czechia', w: 1, via: [P.rtm, P.ein, P.col, P.fra, P.nur, P.plz, P.prg] },
+  { from: R, to: 'Vienna', country: 'Austria', w: 1, via: [P.rtm, P.ein, P.col, P.fra, P.nur, P.reg, P.pas, P.lin, P.vie] },
+  { from: R, to: 'Bratislava', country: 'Slovakia', w: 0.8, via: [P.rtm, P.ein, P.col, P.fra, P.nur, P.reg, P.pas, P.lin, P.vie, P.bra] },
+  { from: B, to: 'Berlin', country: 'Germany', w: 0.9, via: [P.brh, P.bre, P.han, P.mag, P.ber] },
+  { from: B, to: 'Warsaw', country: 'Poland', w: 1.1, via: [P.brh, P.bre, P.han, P.mag, P.ber, P.poz, P.lodz, P.waw] },
+  { from: B, to: 'Copenhagen', country: 'Denmark', w: 0.6, via: [P.brh, P.ham, P.kol, P.ode, P.cph] },
+  { from: B, to: 'Prague', country: 'Czechia', w: 0.6, via: [P.brh, P.bre, P.han, P.mag, P.lei, P.dre, P.prg] },
+  { from: G, to: 'Warsaw', country: 'Poland', w: 1.3, via: [P.gdy, P.elb, P.ols, P.waw] },
+  { from: G, to: 'Poznań', country: 'Poland', w: 0.9, via: [P.gdy, P.byd, P.poz] },
+  { from: G, to: 'Katowice', country: 'Poland', w: 0.9, via: [P.gdy, P.tor, P.lodz, P.kat] },
+  { from: G, to: 'Prague', country: 'Czechia', w: 0.5, via: [P.gdy, P.tor, P.lodz, P.kat, P.ost, P.brn, P.prg] },
+  { from: G, to: 'Bratislava', country: 'Slovakia', w: 0.5, via: [P.gdy, P.tor, P.lodz, P.kat, P.zil, P.bra] },
+  { from: K, to: 'Warsaw', country: 'Poland', w: 0.7, via: [P.kla, P.kau, P.suw, P.bia, P.waw] }
+];
+
+/* =====================================================================
+   THEMES: all light. css values colour the legend and the labels.
+   ===================================================================== */
+const THEMES = [
+  { id: 'mint', name: 'Mint & sky', bg: 0xEDF1F6, sea: 0xE4EAF2, home: 0xA6E8CA, eu: 0xB4D2F6, other: 0xD9DFE7, edgeHome: 0x00A868, edgeEu: 0x2F8CFF, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,214,134,.85)', glowEu: 'rgba(58,140,255,.42)', road: 0x00935C, core: 0x00C781, port: 0x1C6FD1, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#1F4E8C' },
+  { id: 'arctic', name: 'Arctic', bg: 0xF1F5F9, sea: 0xE8EEF5, home: 0x9FE3E0, eu: 0xC7D7F2, other: 0xE3E8EF, edgeHome: 0x00A5A8, edgeEu: 0x5B7FD6, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,196,200,.8)', glowEu: 'rgba(91,127,214,.36)', road: 0x008C90, core: 0x00C2C7, port: 0x3558C8, hub: 0xF08A3C, sun: 0xF4F8FF, text: '#065B5E', textEu: '#2E4A94' },
+  { id: 'brand', name: 'BidCars blue', bg: 0xEEF3F9, sea: 0xE2EAF4, home: 0x9CCDF8, eu: 0xD3DCE8, other: 0xE8ECF1, edgeHome: 0x1F86DB, edgeEu: 0x8FA2BA, edgeOther: 0xFFFFFF, glowHome: 'rgba(36,154,243,.85)', glowEu: 'rgba(120,140,170,.3)', road: 0x1668B5, core: 0x249AF3, port: 0x10243C, hub: 0xF0A02C, sun: 0xFFFFFF, text: '#0F4C86', textEu: '#4A5A70' },
+  { id: 'sand', name: 'Warm sand', bg: 0xF4F1EC, sea: 0xEEF2F6, home: 0xA4E6C6, eu: 0xA9CBF6, other: 0xE9DCC8, edgeHome: 0x00A868, edgeEu: 0x2F8CFF, edgeOther: 0xFFF7EA, glowHome: 'rgba(0,205,125,.75)', glowEu: 'rgba(58,140,255,.4)', road: 0x00935C, core: 0x00C781, port: 0x1C6FD1, hub: 0xD9822B, sun: 0xFFE1BF, text: '#075C3B', textEu: '#1F4E8C' },
+  { id: 'lavender', name: 'Lavender', bg: 0xF3F1F8, sea: 0xEAE8F3, home: 0xAEEBCD, eu: 0xCFC4F2, other: 0xE2DFEA, edgeHome: 0x00A868, edgeEu: 0x7C5CD6, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,210,130,.8)', glowEu: 'rgba(124,92,214,.4)', road: 0x00935C, core: 0x00C781, port: 0x5B3FC4, hub: 0xE7862B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#4B36A0' },
+  { id: 'mono', name: 'Mono + green', bg: 0xF4F5F7, sea: 0xECEEF1, home: 0x8FE3BC, eu: 0xD5DAE1, other: 0xE8EAEE, edgeHome: 0x00A868, edgeEu: 0x8E99A8, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,214,134,.9)', glowEu: 'rgba(120,130,145,.25)', road: 0x00935C, core: 0x00C781, port: 0x1B2430, hub: 0x1B2430, sun: 0xFFFFFF, text: '#075C3B', textEu: '#4A5563' },
+  { id: 'coral', name: 'Coral & teal', bg: 0xF6F2EF, sea: 0xEDEAE8, home: 0x9BE0D2, eu: 0xF7C9B8, other: 0xE6E1DC, edgeHome: 0x0E9C8A, edgeEu: 0xE5673F, edgeOther: 0xFFFFFF, glowHome: 'rgba(14,180,160,.8)', glowEu: 'rgba(229,103,63,.36)', road: 0x0B8777, core: 0x14BFA8, port: 0xC8481F, hub: 0x7A4BD0, sun: 0xFFF4E8, text: '#07594F', textEu: '#9A3A18' },
+  { id: 'glow', name: 'Daylight glow', bg: 0xD9E3EE, sea: 0xCFDBE8, home: 0x86D9B2, eu: 0x97BFEE, other: 0xC4CEDA, edgeHome: 0x8CFFD0, edgeEu: 0xA8D4FF, edgeOther: 0xE9EEF4, hdr: true, glowHome: 'rgba(0,224,140,.9)', glowEu: 'rgba(70,150,255,.5)', road: 0x00A86B, core: 0xC4FFE6, port: 0x1C6FD1, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#064E33', textEu: '#1A4279' }
+];
+const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+
+/* settings the panel exposes: [key, label, min, max, step, default] */
+const SLIDERS = [
+  ['truck', 'Truck size', 0.15, 1, 0.01, 0.4], ['road', 'Road width', 0.3, 3, 0.05, 1], ['traffic', 'Number of trucks', 0.2, 2.5, 0.1, 1], ['speed', 'Truck speed', 0, 2.5, 0.05, 1],
+  ['height', 'Country height', 0.2, 3, 0.05, 1], ['glow', 'Glow', 0, 2, 0.05, 1], ['halo', 'Colour halo on water', 0, 1.5, 0.05, 1], ['shadow', 'Shadow strength', 0, 1.6, 0.05, 1],
+  ['zoom', 'Zoom', 0.5, 1.8, 0.02, 1], ['tilt', 'Camera tilt', 0.15, 1.3, 0.01, 0.84], ['spin', 'Camera sway', 0, 2, 0.05, 1]
+];
+const TOGGLES = [['labelsC', 'Country names', true], ['labelsP', 'Port and hub labels', true], ['flow', 'Light pulses on roads', true], ['returns', 'Empty trucks driving back', true]];
+const TRUCKS = [['boxBlue', 'Blue enclosed'], ['box', 'White enclosed'], ['carrier', 'Open carrier'], ['mixed', 'Mixed fleet']];
+const DEFAULTS = { theme: 'mint', truckLook: 'boxBlue' }; SLIDERS.forEach((s) => { DEFAULTS[s[0]] = s[5]; }); TOGGLES.forEach((t) => { DEFAULTS[t[0]] = t[2]; });
+const KEY = 'bidcars-map-studio';
+const load = () => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } };
+const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: settings just don't persist */ } };
+
+function ui() {
+  return '<div class="st-frame"><aside class="st-info"><h2>Delivery &amp; pickup options</h2>' +
+    '<p class="st-sub"><i class="sw sw--home"></i>Home delivery to your doorstep available in:</p>' +
+    '<ul class="st-list st-list--home">' + HOME.map((n) => '<li><button type="button" data-country="' + esc(n) + '">' + esc(label(n)) + '</button></li>').join('') + '</ul>' +
+    '<p class="st-sub"><i class="sw sw--eu"></i>The rest of the EU: in-person pickup from:</p>' +
+    '<ul class="st-list st-list--pick">' + PORTS.map((p) => '<li><button type="button" data-place="' + esc(p[0]) + '"><i class="sw sw--port"></i>' + esc(p[0]) + '</button></li>').join('') + HUBS.map((p) => '<li><button type="button" data-place="' + esc(p[0]) + '"><i class="sw sw--hub"></i>' + esc(p[0]) + ' <small>(extra charge)</small></button></li>').join('') + '</ul>' +
+    '<p class="st-key"><i class="sw sw--route"></i>Truck routes from the ports</p></aside>' +
+    '<div class="st-stage"><div class="fl-gl"></div><div class="fl-labels" aria-hidden="true"></div>' +
+    '<div class="st-topright"><div class="fl-seg" role="group" aria-label="Camera"><button type="button" data-cam="overview" aria-pressed="true">Overview</button><button type="button" data-cam="follow" aria-pressed="false">Follow a truck</button></div><button type="button" class="st-gear" aria-expanded="true" aria-controls="st-settings">Settings</button></div>' +
+    '<div class="fl-glass st-read"><div class="fl-readout" aria-live="polite"></div></div>' +
+    '<section class="st-settings" id="st-settings" aria-label="Map settings"><h3>Colour theme</h3><div class="st-themes" role="group" aria-label="Colour theme">' +
+    THEMES.map((t) => '<button type="button" data-theme="' + t.id + '" title="' + esc(t.name) + '"><span style="background:' + hex(t.sea) + '"><i style="background:' + hex(t.home) + ';border-color:' + hex(t.edgeHome === 0x8CFFD0 ? 0x00A868 : t.edgeHome) + '"></i><i style="background:' + hex(t.eu) + ';border-color:' + hex(t.edgeEu === 0xA8D4FF ? 0x2F8CFF : t.edgeEu) + '"></i></span>' + esc(t.name) + '</button>').join('') + '</div>' +
+    '<h3>Trucks</h3><div class="st-pills" role="group" aria-label="Truck type">' + TRUCKS.map((t) => '<button type="button" data-look="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+    SLIDERS.slice(0, 4).map(slider).join('') + '<h3>Map</h3>' + SLIDERS.slice(4, 8).map(slider).join('') + '<h3>Camera</h3>' + SLIDERS.slice(8).map(slider).join('') +
+    '<h3>Show</h3>' + TOGGLES.map((t) => '<label class="st-check"><input type="checkbox" data-toggle="' + t[0] + '"><span>' + t[1] + '</span></label>').join('') +
+    '<div class="st-actions"><button type="button" data-act="copy">Copy settings</button><button type="button" data-act="reset">Reset</button></div><p class="st-note" aria-live="polite"></p></section></div></div>';
+}
+const slider = (s) => '<label class="st-slider"><span>' + s[1] + '<output data-out="' + s[0] + '"></output></span><input type="range" data-key="' + s[0] + '" min="' + s[2] + '" max="' + s[3] + '" step="' + s[4] + '"></label>';
+
+async function build(root) {
+  root.innerHTML = ui();
+  const S = load();
+  const host = $('.fl-gl', root), labels = $('.fl-labels', root), stageEl = $('.st-stage', root), read = $('.fl-readout', root), frame = $('.st-frame', root), note = $('.st-note', root);
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { host.innerHTML = '<p class="dv-error">3D needs WebGL, which this browser has switched off.</p>'; return; }
+  const DPR = Math.min(1.75, window.devicePixelRatio || 1);
+  renderer.setPixelRatio(DPR); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; host.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(); scene.fog = new THREE.Fog(0xffffff, 30, 54);
+  const pmrem = new THREE.PMREMGenerator(renderer), envTex = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture; pmrem.dispose();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+  const hemi = new THREE.HemisphereLight(0xFFFFFF, 0xC9D6E4, 1.15); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xFFFFFF, 2.7); sun.position.set(-10, 18, 9); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  Object.assign(sun.shadow.camera, { left: -14, right: 16, top: 12, bottom: -11, near: 1, far: 70 }); sun.target.position.set(2, 0, -1.5); scene.add(sun, sun.target);
+  const seaMat = new THREE.MeshStandardMaterial({ roughness: 0.92 }), sea = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), seaMat); sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; scene.add(sea);
+
+  /* ---- countries ---- */
+  const HT = { home: 0.3, eu: 0.15, other: 0.07 };
+  const raw = (await loadEurope()).filter((c) => c.name !== 'Greenland');
+  const zoneMat = { home: new THREE.MeshStandardMaterial({ roughness: 0.78 }), eu: new THREE.MeshStandardMaterial({ roughness: 0.78 }), other: new THREE.MeshStandardMaterial({ roughness: 0.78 }) };
+  const edgeMat = { home: new THREE.LineBasicMaterial({ toneMapped: false }), eu: new THREE.LineBasicMaterial({ toneMapped: false }), other: new THREE.LineBasicMaterial({ transparent: true, opacity: 0.9, toneMapped: false }) };
+  const slabs = {}, lookup = [], land = new THREE.Group(); scene.add(land);
+  raw.forEach((ct) => {
+    const zone = zoneOf(ct.name), h = HT[zone], mat = zoneMat[zone].clone();
+    const group = new THREE.Group(); group.userData = { name: ct.name, zone, mat };
+    ct.polys.forEach((ring) => {
+      if (ring.every((p) => p[1] >= 71)) return;
+      let a = 1e9, b = -1e9, c = 1e9, d = -1e9; ring.forEach((p) => { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); }); lookup.push({ ring, box: [a, b, c, d], zone });
+      const geo = new THREE.ExtrudeGeometry(new THREE.Shape(ring.map((p) => new THREE.Vector2(X(p[0]), p[1] - 50))), { depth: h, bevelEnabled: false }); geo.rotateX(-Math.PI / 2);
+      const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; mesh.castShadow = zone !== 'other'; mesh.userData.country = group; group.add(mesh);
+      group.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring.map((p) => at(p[1], p[0], h + 0.006))), edgeMat[zone]));
+    });
+    slabs[ct.name] = group; land.add(group);
+  });
+  /* land height under a point, so roads and trucks can step down when they leave the delivery zone */
+  const zoneAt = (x, z) => { const lon = x / 0.62 + 10, lat = 50 - z; for (const q of lookup) if (lon >= q.box[0] && lon <= q.box[1] && lat >= q.box[2] && lat <= q.box[3] && inRing(lon, lat, q.ring)) return q.zone; return null; };
+  /* coloured halo on the water */
+  const GW = 1024, gx0 = X(-16), gx1 = X(40), gz0 = Z(63), gz1 = Z(33), GH = Math.round(GW * (gz1 - gz0) / (gx1 - gx0));
+  const gc = document.createElement('canvas'); gc.width = GW; gc.height = GH; const g2 = gc.getContext('2d'), glowTex = new THREE.CanvasTexture(gc); glowTex.colorSpace = THREE.SRGBColorSpace;
+  const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false }), glow = new THREE.Mesh(new THREE.PlaneGeometry(gx1 - gx0, gz1 - gz0), glowMat);
+  glow.rotation.x = -Math.PI / 2; glow.position.set((gx0 + gx1) / 2, 0.008, (gz0 + gz1) / 2); scene.add(glow);
+  const paintGlow = (T) => { g2.clearRect(0, 0, GW, GH); lookup.forEach((q) => { if (q.zone === 'other') return; const col = q.zone === 'home' ? T.glowHome : T.glowEu; g2.shadowColor = col; g2.shadowBlur = q.zone === 'home' ? 34 : 22; g2.fillStyle = col; g2.beginPath(); q.ring.forEach((p, i) => g2[i ? 'lineTo' : 'moveTo']((X(p[0]) - gx0) / (gx1 - gx0) * GW, (Z(p[1]) - gz0) / (gz1 - gz0) * GH)); g2.closePath(); g2.fill(); }); glowTex.needsUpdate = true; };
+
+  /* ---- roads ---- */
+  const flowC = document.createElement('canvas'); flowC.width = 256; flowC.height = 8; { const x = flowC.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(255,255,255,0)'); g.addColorStop(0.92, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 8); }
+  const flowTex = new THREE.CanvasTexture(flowC); flowTex.wrapS = THREE.RepeatWrapping; flowTex.repeat.set(0.45, 1);
+  const bedMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false }), coreMat = new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true }), flowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xE9FFF6).multiplyScalar(2), map: flowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  const roads = new THREE.Group(); scene.add(roads);
+  const routes = ROUTES.map((r, i) => {
+    const flat = new THREE.CatmullRomCurve3(r.via.map((p) => at(p[0], p[1], 0)), false, 'centripetal'), len = flat.getLength(), n = Math.max(24, Math.round(len * 14));
+    /* zone under each sample, softened so the road ramps between heights instead of jumping */
+    const pts = [], tans = [], zh = []; const p = new THREE.Vector3(), t = new THREE.Vector3();
+    for (let k = 0; k <= n; k++) { flat.getPointAt(k / n, p); flat.getTangentAt(k / n, t); pts.push(p.clone()); tans.push(t.clone()); zh.push(HT[zoneAt(p.x, p.z) || 'eu']); }
+    const soft = zh.map((_, k) => { let s = 0, c = 0; for (let j = -4; j <= 4; j++) { const q = zh[clamp(k + j, 0, n)]; s += q; c++; } return s / c; });
+    const mk = (mat) => { const m = new THREE.Mesh(new THREE.BufferGeometry(), mat.clone()); roads.add(m); return m; };
+    return Object.assign({}, r, { i, flat, len, n, pts, tans, soft, bed: mk(bedMat), core: mk(coreMat), fl: mk(flowMat), ring: null, trucks: [] });
+  });
+  const strip = (r, half, lift) => { const pos = [], uv = [], idx = []; for (let k = 0; k <= r.n; k++) { const p = r.pts[k], t = r.tans[k], y = r.soft[k] * S.height + lift + r.i * 0.0004; pos.push(p.x + t.z * half, y, p.z - t.x * half, p.x - t.z * half, y, p.z + t.x * half); uv.push(k / r.n * r.len, 0, k / r.n * r.len, 1); if (k < r.n) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g; };
+  const yAt = (r, u) => { const f = clamp(u, 0, 1) * r.n, k = Math.min(r.n - 1, Math.floor(f)); return (r.soft[k] + (r.soft[k + 1] - r.soft[k]) * (f - k)) * S.height; };
+  const endRing = new THREE.RingGeometry(0.075, 0.105, 36); endRing.rotateX(-Math.PI / 2);
+  const ends = {}; routes.forEach((r) => { if (ends[r.to]) return; const m = new THREE.Mesh(endRing, coreMat.clone()); roads.add(m); ends[r.to] = { mesh: m, r }; });
+  function layRoads() {
+    routes.forEach((r) => { [[r.bed, 0.06, 0.004], [r.core, 0.02, 0.008], [r.fl, 0.028, 0.011]].forEach((q) => { q[0].geometry.dispose(); q[0].geometry = strip(r, q[1] * S.road, q[2]); }); });
+    Object.values(ends).forEach((e) => { e.mesh.position.copy(e.r.pts[e.r.n]).setY(yAt(e.r, 1) + 0.014); });
+  }
+
+  /* ---- fleet ---- */
+  const matCache = {};
+  const mats = (look) => matCache[look] || (matCache[look] = (() => { const m = truckMaterials(look); Object.values(m).flat().forEach((x) => { if (x && x.isMeshStandardMaterial) { x.envMap = envTex; x.envMapIntensity = (x.envMapIntensity || 1) * 0.55; } }); return m; })());
+  let fleet = [];
+  function buildFleet() {
+    fleet.forEach((k) => { scene.remove(k.tractor, k.trailer); [k.tractor, k.trailer].forEach((g) => g.traverse((o) => { if (o.geometry) o.geometry.dispose(); })); });
+    fleet = []; routes.forEach((r) => { r.trucks = []; });
+    const looks = S.truckLook === 'mixed' ? ['boxBlue', 'carrier', 'box'] : [S.truckLook];
+    routes.forEach((r, ri) => {
+      const out = Math.max(1, Math.round(r.len / 5.5 * r.w * S.traffic)), back = S.returns ? Math.max(1, Math.round(out * 0.6)) : 0, gap = 2.2, span = r.len + gap;
+      for (let i = 0; i < out + back; i++) {
+        const outbound = i < out, look = looks[(ri + i) % looks.length], m = buildTruck(mats(look), look, { loaded: outbound, seed: ri * 3 + i });
+        scene.add(m.tractor, m.trailer);
+        const k = Object.assign(m, { route: r, dir: outbound ? 1 : -1, off: (outbound ? i / out : (i - out) / back) * span + (outbound ? 0 : span * 0.37) + ri * 1.7, span, s: 0, pos: new THREE.Vector3(), bob: Math.random() * 6, dist: Math.random() * 40 });
+        r.trucks.push(k); fleet.push(k);
+      }
+    });
+  }
+
+  /* ---- pins and labels ---- */
+  const portMat = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }), hubMat = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 });
+  const pins = [], tags = [];
+  const tag = (text, pos, cls, base) => { const el = document.createElement('span'); el.className = 'fl-tag ' + cls; el.textContent = text; labels.appendChild(el); const g = { el, pos, base, y0: pos.y - base, kind: cls.indexOf('country') !== -1 ? 'C' : 'P' }; tags.push(g); return el; };
+  const pin = (p, hub) => { const base = hub ? HT.home : HT.eu, m = hub ? hubMat : portMat; const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 8), m), head = new THREE.Mesh(hub ? new THREE.BoxGeometry(0.13, 0.13, 0.13) : new THREE.SphereGeometry(0.085, 24, 18), m); stem.castShadow = head.castShadow = true; if (hub) head.rotation.y = 0.78; scene.add(stem, head); pins.push({ p, base, stem, head, name: p[0] }); tag(p[0], at(p[1], p[2], base + 0.82), hub ? 'fl-tag--hub' : 'fl-tag--port', base); };
+  PORTS.forEach((p) => pin(p, false)); HUBS.forEach((p) => pin(p, true));
+  const NAME_AT = { Poland: [52.9, 20.4], Austria: [47.45, 14.3], Belgium: [50.45, 4.9], Czechia: [49.5, 15.4], Denmark: [56.1, 9.3], Germany: [50.4, 10.2], Luxembourg: [49.85, 6.6], Netherlands: [52.75, 6.1], Slovakia: [48.75, 19.6], France: [46.7, 2.4], Spain: [40.3, -3.6], Portugal: [39.7, -8.1], Italy: [43.0, 12.4], Ireland: [53.2, -8.0], Sweden: [59.2, 15.0], Hungary: [47.1, 19.4], Romania: [45.9, 24.9], Bulgaria: [42.7, 25.3], Greece: [39.6, 21.9], Croatia: [45.5, 16.3], Lithuania: [55.4, 24.4], Latvia: [56.9, 25.2], Estonia: [58.7, 25.6] };
+  const nameTags = {}; Object.keys(NAME_AT).forEach((n) => { const z = zoneOf(n); nameTags[n] = tag(label(n), at(NAME_AT[n][0], NAME_AT[n][1], HT[z] + 0.03), 'fl-tag--country fl-tag--' + z, HT[z]); });
+
+  /* ---- post-processing ---- */
+  const composer = new EffectComposer(renderer); composer.setPixelRatio(DPR); composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.55, 1.0); composer.addPass(bloom); composer.addPass(new OutputPass());
+
+  /* ---- applying settings ---- */
+  let T = THEMES[0];
+  function applyTheme() {
+    T = THEMES.filter((t) => t.id === S.theme)[0] || THEMES[0];
+    const k = T.hdr ? 1.9 : 1;
+    scene.background.setHex(T.bg); scene.fog.color.setHex(T.bg); seaMat.color.setHex(T.sea); sun.color.setHex(T.sun);
+    Object.values(slabs).forEach((g) => { g.userData.base = new THREE.Color(T[g.userData.zone]); });
+    edgeMat.home.color.setHex(T.edgeHome).multiplyScalar(k); edgeMat.eu.color.setHex(T.edgeEu).multiplyScalar(T.hdr ? 1.55 : 1); edgeMat.other.color.setHex(T.edgeOther);
+    routes.forEach((r) => { r.bed.material.color.setHex(T.road); r.core.material.color.setHex(T.core).multiplyScalar(T.hdr ? 2.2 : 1.12); });
+    Object.values(ends).forEach((e) => e.mesh.material.color.setHex(T.core).multiplyScalar(T.hdr ? 2.2 : 1.12));
+    portMat.color.setHex(T.port); portMat.emissive.setHex(T.port); portMat.emissiveIntensity = 0.25; hubMat.color.setHex(T.hub); hubMat.emissive.setHex(T.hub); hubMat.emissiveIntensity = 0.25;
+    paintGlow(T);
+    const css = { '--z-home': hex(T.home), '--z-home-edge': hex(T.hdr ? 0x00A868 : T.edgeHome), '--z-eu': hex(T.eu), '--z-eu-edge': hex(T.hdr ? 0x2F8CFF : T.edgeEu), '--z-port': hex(T.port), '--z-hub': hex(T.hub), '--z-route': hex(T.hdr ? 0x00C781 : T.core), '--z-text': T.text, '--z-text-eu': T.textEu, '--z-bg': hex(T.bg) };
+    Object.keys(css).forEach((n) => frame.style.setProperty(n, css[n]));
+    $$('[data-theme]', root).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-theme') === T.id)));
+    applyLook(); paint();
+  }
+  function applyLook() {
+    bloom.strength = (T.hdr ? 0.75 : 0.32) * S.glow; bloom.radius = T.hdr ? 0.7 : 0.55; bloom.threshold = T.hdr ? 0.98 : 1.0;
+    glowMat.opacity = Math.min(1, S.halo); glow.visible = S.halo > 0.01;
+    sun.intensity = 2.7 * (0.55 + 0.45 * Math.min(1, S.shadow)); hemi.intensity = 1.15 + 0.5 * (1 - Math.min(1, S.shadow)); sun.castShadow = S.shadow > 0.02; sun.shadow.intensity = Math.min(1, S.shadow);
+    routes.forEach((r) => { r.fl.visible = S.flow && !r.dim; });
+    labels.classList.toggle('no-c', !S.labelsC); labels.classList.toggle('no-p', !S.labelsP);
+  }
+  function applyHeight() {
+    land.scale.y = S.height;
+    pins.forEach((q) => { const y = q.base * S.height; q.stem.position.copy(at(q.p[1], q.p[2], y + 0.25)); q.head.position.copy(at(q.p[1], q.p[2], y + 0.55)); });
+    tags.forEach((g) => { g.pos.y = g.base * S.height + g.y0; });
+    layRoads();
+  }
+  function syncControls() {
+    $$('[data-key]', root).forEach((i) => { const k = i.getAttribute('data-key'); i.value = S[k]; i.style.setProperty('--p', ((S[k] - i.min) / (i.max - i.min) * 100) + '%'); $('[data-out="' + k + '"]', root).textContent = (+S[k]).toFixed(2).replace(/\.?0+$/, '') || '0'; });
+    $$('[data-toggle]', root).forEach((i) => { i.checked = !!S[i.getAttribute('data-toggle')]; });
+    $$('[data-look]', root).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-look') === S.truckLook)));
+  }
+
+  /* ---- camera and picking ---- */
+  const HOMEVIEW = new THREE.Vector3(2.6, 0, -1.5);
+  const cam = { az: -0.3, dist: 27, baseDist: 27, target: HOMEVIEW.clone(), goal: HOMEVIEW.clone(), goalDist: 27, userAz: 0, follow: null, since: 0 };
+  let focus = null, hover = null, drag = null, clock = 0, loop = null, W = 1, Hh = 1;
+  const kick = () => { if (loop) loop.kick(); };
+  const size = () => { W = host.clientWidth; Hh = host.clientHeight; if (!W || !Hh) return; renderer.setSize(W, Hh, false); composer.setSize(W, Hh); camera.aspect = W / Hh; camera.updateProjectionMatrix(); cam.baseDist = clamp(27 * (1.55 / Math.max(0.55, W / Hh)), 23, 50); kick(); };
+  const dom = renderer.domElement, ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const countryAt = (e) => { const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects(Object.values(slabs), true).find((h) => h.object.userData.country); return hit ? hit.object.userData.country.userData.name : null; };
+  dom.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, az: cam.userAz, tilt: S.tilt, moved: false }; dom.setPointerCapture(e.pointerId); stageEl.classList.add('is-dragging'); });
+  dom.addEventListener('pointermove', (e) => {
+    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; cam.userAz = drag.az - dx * 0.006; S.tilt = clamp(drag.tilt - dy * 0.004, 0.15, 1.3); syncControls(); kick(); }
+    else setHover(countryAt(e));
+  });
+  dom.addEventListener('pointerup', (e) => { const click = drag && !drag.moved; if (drag && drag.moved) save(S); drag = null; stageEl.classList.remove('is-dragging'); if (click && !cam.follow) { const n = countryAt(e); setFocus(n && zoneOf(n) === 'home' ? { country: n } : null); } });
+  dom.addEventListener('pointercancel', () => { drag = null; stageEl.classList.remove('is-dragging'); });
+  dom.addEventListener('pointerleave', () => setHover(null));
+  dom.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); S.zoom = clamp(S.zoom * (e.deltaY > 0 ? 0.95 : 1.05), 0.5, 1.8); syncControls(); save(S); kick(); }, { passive: false });
+  const portsFor = (country) => Array.from(new Set(routes.filter((r) => r.country === country).map((r) => r.from.replace(/, [A-Z]{2}$/, ''))));
+  const describe = (name) => { const z = zoneOf(name); return z === 'home' ? '<i class="sw sw--home"></i><b>' + esc(label(name)) + '</b><span>Home delivery · trucks from ' + esc(portsFor(name).join(', ')) + '</span>' : z === 'eu' ? '<i class="sw sw--eu"></i><b>' + esc(label(name)) + '</b><span>Pickup · collect at one of 4 ports or 2 hubs</span>' : '<i class="sw sw--none"></i><b>' + esc(name) + '</b><span>Not in our delivery area yet</span>'; };
+  const matches = (r) => !focus || (focus.country ? r.country === focus.country : r.from === focus.place || r.to === focus.place.replace(/, [A-Z]{2}$/, ''));
+  function paint() {
+    Object.values(slabs).forEach((g) => { const u = g.userData, hot = u.name === hover || (focus && focus.country === u.name); u.mat.color.copy(u.base); if (hot && u.zone !== 'other') u.mat.color.offsetHSL(0, 0.12, -0.07); });
+    routes.forEach((r) => { r.dim = !matches(r); r.core.material.opacity = r.dim ? 0.12 : 1; r.bed.material.opacity = r.dim ? 0.07 : 0.3; r.fl.visible = S.flow && !r.dim; });
+    Object.values(ends).forEach((e) => { e.mesh.visible = routes.some((r) => r.to === e.r.to && !r.dim); });
+    Object.keys(nameTags).forEach((n) => nameTags[n].classList.toggle('is-hot', n === hover || (focus && focus.country === n)));
+    $$('button[data-country]', root).forEach((b) => b.setAttribute('aria-pressed', String(!!focus && focus.country === b.getAttribute('data-country'))));
+    $$('button[data-place]', root).forEach((b) => b.setAttribute('aria-pressed', String(!!focus && focus.place === b.getAttribute('data-place'))));
+    if (!cam.follow) { const n = hover || (focus && focus.country); read.innerHTML = n ? describe(n) : focus && focus.place ? '<i class="sw sw--port"></i><b>' + esc(focus.place) + '</b><span>' + routes.filter(matches).length + ' truck routes use this location</span>' : '<span class="fl-readout__idle">Point at a country to see how your car gets there</span>'; }
+  }
+  function setHover(name) { if (name === hover) return; hover = name; dom.style.cursor = name && zoneOf(name) === 'home' ? 'pointer' : ''; paint(); kick(); }
+  function setFocus(f) {
+    focus = f && focus && f.country === focus.country && f.place === focus.place ? null : f;
+    if (focus) { const box = new THREE.Box3(); routes.filter(matches).forEach((r) => r.pts.forEach((p) => box.expandByPoint(p))); if (!box.isEmpty()) { box.getCenter(cam.goal).setY(0); cam.goalDist = clamp(box.getSize(new THREE.Vector3()).length() * 1.25 + 7, 11, cam.baseDist); } }
+    else { cam.goal.copy(HOMEVIEW); cam.goalDist = cam.baseDist; }
+    paint(); kick();
+  }
+  const lead = (r) => r.trucks.filter((t) => t.dir > 0 && t.on).sort((a, b) => a.s - b.s)[0] || r.trucks[0];
+  function setFollow(truck) { cam.follow = truck; cam.since = clock; if (truck) focus = null; $$('[data-cam]', root).forEach((b) => b.setAttribute('aria-pressed', String((b.getAttribute('data-cam') === 'follow') === !!truck))); if (!truck) { cam.goal.copy(HOMEVIEW); cam.goalDist = cam.baseDist; } paint(); kick(); }
+
+  /* ---- controls ---- */
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-country')) { if (cam.follow) setFollow(null); setFocus({ country: b.getAttribute('data-country') }); }
+    else if (b.hasAttribute('data-place')) { if (cam.follow) setFollow(null); setFocus({ place: b.getAttribute('data-place') }); }
+    else if (b.hasAttribute('data-cam')) setFollow(b.getAttribute('data-cam') === 'follow' ? lead(routes[0]) : null);
+    else if (b.hasAttribute('data-theme')) { S.theme = b.getAttribute('data-theme'); applyTheme(); save(S); kick(); }
+    else if (b.hasAttribute('data-look')) { S.truckLook = b.getAttribute('data-look'); buildFleet(); syncControls(); save(S); kick(); }
+    else if (b.classList.contains('st-gear')) { const open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(open)); $('.st-settings', root).hidden = !open; }
+    else if (b.getAttribute('data-act') === 'reset') { Object.assign(S, DEFAULTS); cam.userAz = 0; syncControls(); applyTheme(); applyHeight(); buildFleet(); save(S); note.textContent = 'Back to the defaults.'; kick(); }
+    else if (b.getAttribute('data-act') === 'copy') { const text = JSON.stringify(S, null, 1); (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { note.textContent = 'Copied. Paste it into the chat and I will make it the default.'; }, () => { note.textContent = text; }); }
+  });
+  let fleetTimer = 0;
+  root.addEventListener('input', (e) => {
+    const i = e.target;
+    if (i.hasAttribute('data-key')) { const k = i.getAttribute('data-key'); S[k] = +i.value; syncControls(); if (k === 'height' || k === 'road') applyHeight(); if (k === 'traffic') { clearTimeout(fleetTimer); fleetTimer = setTimeout(() => { buildFleet(); kick(); }, 180); } applyLook(); }
+    else if (i.hasAttribute('data-toggle')) { const k = i.getAttribute('data-toggle'); S[k] = i.checked; if (k === 'returns') buildFleet(); applyLook(); }
+    else return;
+    save(S); kick();
+  });
+
+  /* ---- frame loop ---- */
+  const p = new THREE.Vector3(), tan = new THREE.Vector3(), q = new THREE.Vector3(), tq = new THREE.Vector3(), v = new THREE.Vector3();
+  const drive = (s) => { const a = 0.07; if (s < a) return [s * s / (2 * a) / (1 - a), s / a, false]; if (s > 1 - a) { const r = 1 - s; return [1 - r * r / (2 * a) / (1 - a), r / a, true]; } return [(s - a / 2) / (1 - a), 1, false]; };
+  loop = animate(host, (t, dt) => {
+    clock = t; flowTex.offset.x = -t * 0.55;
+    const SC = S.truck, LANE = 0.042 * Math.max(0.5, S.road) * Math.max(0.7, SC / 0.4);
+    for (const k of fleet) {
+      const r = k.route; k.dist += dt * 0.62 * S.speed;
+      const d = (k.dist + k.off) % k.span, s = d / r.len; k.on = s <= 1 && !r.dim; k.tractor.visible = k.trailer.visible = k.on; k.s = s; if (!k.on) continue;
+      const [e, speed, braking] = drive(s), u = k.dir > 0 ? e : 1 - e;
+      r.flat.getPointAt(u, p); r.flat.getTangentAt(u, tan).multiplyScalar(k.dir); p.x += -tan.z * LANE; p.z += tan.x * LANE;
+      const pop = clamp(Math.min(s, 1 - s) / 0.012, 0, 1) * SC; k.tractor.scale.setScalar(pop); k.trailer.scale.setScalar(pop);
+      p.y = yAt(r, u) + 0.012 + Math.sin(t * 11 + k.bob) * 0.003 * SC * speed * Math.min(1, S.speed);
+      const ub = clamp(u - k.dir * (k.trailerLen * SC) / r.len, 0, 1); r.flat.getPointAt(ub, q); r.flat.getTangentAt(ub, tq).multiplyScalar(k.dir); q.x += -tq.z * LANE; q.z += tq.x * LANE; q.y = yAt(r, ub) + 0.012;
+      k.tractor.position.copy(p); k.tractor.lookAt(p.x + tan.x, p.y + (p.y - q.y) * 0.5, p.z + tan.z);
+      k.trailer.position.copy(p); k.trailer.lookAt(p.x + (p.x - q.x), p.y + (p.y - q.y), p.z + (p.z - q.z));
+      k.tail.color.setRGB(braking ? 3.2 : 1.1, braking ? 0.25 : 0.12, 0.08); k.pos.copy(p);
+    }
+    let ei = 0; Object.values(ends).forEach((e) => { e.mesh.scale.setScalar((1 + 0.25 * Math.sin(t * 2.4 + ei++)) * Math.max(0.6, S.road)); });
+    if (cam.follow) {
+      if (!cam.follow.on || t - cam.since > 14) { cam.follow = lead(routes[(routes.indexOf(cam.follow.route) + 1) % routes.length]); cam.since = t; }
+      cam.goal.copy(cam.follow.pos).setY(0); cam.goalDist = 4.6 * Math.max(0.6, S.truck / 0.4);
+      read.innerHTML = '<i class="sw sw--route"></i><b>' + esc(cam.follow.route.from.replace(/, [A-Z]{2}$/, '')) + ' → ' + esc(cam.follow.route.to) + '</b><span>Home delivery in ' + esc(label(cam.follow.route.country)) + '</span>';
+    } else if (!focus) cam.goalDist = cam.baseDist;
+    const kk = 1 - Math.pow(0.0015, dt || 0.016); cam.target.lerp(cam.goal, kk); cam.dist += (cam.goalDist - cam.dist) * kk;
+    const dist = cam.dist / (cam.follow ? 1 : S.zoom), az = cam.az + cam.userAz + (loop.still ? 0 : Math.sin(t * 0.11) * 0.16 * S.spin + (cam.follow ? t * 0.06 : 0)), pol = clamp(S.tilt + (cam.follow ? 0.28 : 0), 0.15, 1.33);
+    camera.position.set(cam.target.x + dist * Math.sin(pol) * Math.sin(az), dist * Math.cos(pol), cam.target.z + dist * Math.sin(pol) * Math.cos(az)); camera.lookAt(cam.target.x, 0.15, cam.target.z);
+    composer.render();
+    tags.forEach((g) => { v.copy(g.pos).project(camera); const on = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02; g.el.style.display = on ? '' : 'none'; if (on) g.el.style.transform = 'translate(-50%,-50%) translate(' + ((v.x + 1) / 2 * W).toFixed(1) + 'px,' + ((1 - v.y) / 2 * Hh).toFixed(1) + 'px)'; });
+    labels.classList.toggle('is-near', dist < 12);
+  });
+
+  syncControls(); applyTheme(); applyHeight(); buildFleet();
+  new ResizeObserver(size).observe(host); size();
+}
+
+const el = document.querySelector('[data-studio]');
+if (el) build(el).catch((err) => { el.innerHTML = '<p class="dv-error">The map could not load: ' + esc(err.message) + '</p>'; console.error(err); });
