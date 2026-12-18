@@ -526,7 +526,8 @@
       var featured = (DATA.FEATURED_MAKES && DATA.FEATURED_MAKES[type]) || [];
       var byName = {};
       all.forEach(function (m) { byName[m[0]] = m; });
-      var top = featured.filter(function (n) { return byName[n]; }).map(function (n) { return byName[n]; });
+      /* featured makes keep the alphabetical order of the full list */
+      var top = all.filter(function (m) { return featured.indexOf(m[0]) !== -1; });
       var others = all.filter(function (m) { return featured.indexOf(m[0]) === -1; });
 
       tabs.innerHTML = TYPES.map(function (t) {
