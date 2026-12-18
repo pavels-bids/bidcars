@@ -112,6 +112,14 @@ window.BIDCARS_DATA = (function () {
     ['img10.jpg', 'BidCars at an event'], ['img15.jpg', ''], ['img18.jpg', ''], ['img24.jpg', 'BidCars at a motor show']
   ];
 
+  /* Makes shown as large tiles at the top of the Popular makes section, per vehicle type.
+     Everything else in POPULAR_MAKES goes into the A-Z list below them. */
+  var FEATURED_MAKES = {
+    auto: ['Ford', 'Toyota', 'Chevrolet', 'Honda', 'Nissan', 'BMW', 'Hyundai', 'KIA', 'Mercedes-Benz', 'Tesla', 'Volkswagen', 'Audi', 'Volvo', 'Porsche'],
+    moto: ['Harley-Davidson', 'Honda', 'Yamaha', 'Kawasaki'],
+    atv: ['Polaris', 'Can-Am', 'Honda']
+  };
+
   var RECENT = [
     { make: 'Porsche', model: '911', from: 2012, to: 2019, gen: '991' },
     { make: 'BMW', model: 'X5', from: 2019, to: 2023 },
@@ -156,5 +164,5 @@ window.BIDCARS_DATA = (function () {
     { id: 'buynow', title: 'Buy Now Inventory', count: '36 023', lots: ['monte', 'mclaren', 'flhx', 'm3', 'urus', 'flsl'] }
   ];
 
-  return { TOTAL: '129 376', MAKE_LOGO_BASE: MAKE_LOGO_BASE, MAKE_LOGOS: MAKE_LOGOS, MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, GALLERY_BASE: GALLERY_BASE, GALLERY: GALLERY, POPULAR_MAKES: POPULAR_MAKES, GENERATIONS: GENERATIONS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
+  return { TOTAL: '129 376', MAKE_LOGO_BASE: MAKE_LOGO_BASE, MAKE_LOGOS: MAKE_LOGOS, MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, GALLERY_BASE: GALLERY_BASE, GALLERY: GALLERY, POPULAR_MAKES: POPULAR_MAKES, FEATURED_MAKES: FEATURED_MAKES, GENERATIONS: GENERATIONS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
 })();

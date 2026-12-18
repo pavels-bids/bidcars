@@ -6,6 +6,7 @@
 .ctx-bar button[aria-pressed="true"] { background: #fff; color: #1B2430; }
 
 .makes.ctx { width: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.makes.ctx b { font-weight: inherit; }
 .ctx__wrap { width: var(--wrap); margin: 0 auto; }
 .ctx a { text-decoration: none; color: inherit; }
 .ctx ul { list-style: none; margin: 0; padding: 0; }

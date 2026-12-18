@@ -509,32 +509,39 @@
   /* =====================================================================
      Popular makes
      ===================================================================== */
-  var makesGrid = $('#makes-grid');
-  if (makesGrid && DATA.POPULAR_MAKES) initMakes();
+  var makesTop = $('#makes-top');
+  if (makesTop && DATA.POPULAR_MAKES) initMakes();
 
   function initMakes() {
     var TYPES = [['auto', 'Automobile'], ['moto', 'Motorcycle'], ['atv', 'ATV']];
-    var tabs = $('#makes-tabs'), filter = $('#makes-filter'), empty = $('#makes-empty');
+    var section = $('#makes'), tabs = $('#makes-tabs'), rest = $('#makes-rest'), more = $('#makes-more');
     var type = 'auto', expanded = false;
-    var more = $('#makes-more');
     var num = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
+    var logo = function (name) {
+      return '<span class="makes__logo" aria-hidden="true">' + esc(initials(name)) + '<img data-optional src="' + esc(makeLogoUrl(name)) + '" alt="" loading="lazy"></span>';
+    };
 
     function render() {
+      var all = DATA.POPULAR_MAKES[type];
+      var featured = (DATA.FEATURED_MAKES && DATA.FEATURED_MAKES[type]) || [];
+      var byName = {};
+      all.forEach(function (m) { byName[m[0]] = m; });
+      var top = featured.filter(function (n) { return byName[n]; }).map(function (n) { return byName[n]; });
+      var others = all.filter(function (m) { return featured.indexOf(m[0]) === -1; });
+
       tabs.innerHTML = TYPES.map(function (t) {
         return '<button type="button" data-type="' + t[0] + '" aria-pressed="' + (type === t[0]) + '">' + esc(t[1]) + '<small>' + DATA.POPULAR_MAKES[t[0]].length + '</small></button>';
       }).join('');
-      var q = filter.value.trim().toLowerCase();
-      var list = DATA.POPULAR_MAKES[type].filter(function (m) { return m[0].toLowerCase().indexOf(q) !== -1; });
-      makesGrid.innerHTML = list.map(function (m) {
-        return '<li><a class="make-tile" href="#search" data-make="' + esc(m[0]) + '">' +
-          '<span class="make-tile__logo" aria-hidden="true">' + esc(initials(m[0])) + '<img data-optional src="' + esc(makeLogoUrl(m[0])) + '" alt="" loading="lazy"></span>' +
-          '<span class="make-tile__name">' + esc(m[0]) + '</span><span class="make-tile__count">' + num(m[1]) + ' lots</span></a></li>';
+      makesTop.innerHTML = top.map(function (m) {
+        return '<li><a class="makes__tile" href="#search" data-make="' + esc(m[0]) + '">' + logo(m[0]) + '<b>' + esc(m[0]) + '</b><small>' + num(m[1]) + ' lots</small></a></li>';
       }).join('');
-      /* small screens show the first 12 until asked for more (the hiding itself is in the CSS) */
-      makesGrid.classList.toggle('is-collapsed', !expanded && !q && list.length > 12);
-      more.textContent = 'Show all ' + list.length + ' makes';
-      empty.hidden = list.length > 0;
-      if (!list.length) empty.textContent = 'No ' + TYPES.filter(function (t) { return t[0] === type; })[0][1].toLowerCase() + ' makes match “' + filter.value.trim() + '”.';
+      rest.innerHTML = others.map(function (m) {
+        return '<li><a class="makes__row" href="#search" data-make="' + esc(m[0]) + '">' + logo(m[0]) + '<b>' + esc(m[0]) + '</b><small>' + num(m[1]) + '</small></a></li>';
+      }).join('');
+      rest.hidden = !others.length;
+      /* small screens keep the A-Z list folded until asked for (the hiding itself is in the CSS) */
+      rest.classList.toggle('is-collapsed', !expanded && others.length > 6);
+      more.textContent = 'Show ' + others.length + ' more makes';
     }
 
     tabs.addEventListener('click', function (e) {
@@ -545,10 +552,9 @@
       var again = $('[data-type="' + type + '"]', tabs);
       if (again) again.focus();
     });
-    filter.addEventListener('input', render);
     more.addEventListener('click', function () { expanded = true; render(); });
-    makesGrid.addEventListener('click', function (e) {
-      var a = e.target.closest('.make-tile');
+    section.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-make]');
       if (!a) return;
       e.preventDefault();
       /* after this click has finished bubbling, so the search card's outside-click handler doesn't close the panel again */

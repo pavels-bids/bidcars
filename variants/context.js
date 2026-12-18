@@ -6,7 +6,7 @@
   var section = document.getElementById('makes');
   var original = { html: section.innerHTML, parent: section.parentNode, next: section.nextElementSibling };
   var lots = document.getElementById('lot-sections');
-  var MODES = [['current', 'Current'], ['band', '1 · White band'], ['top', '2 · Strip under the search'], ['dark', '3 · Joined to the dark band']];
+  var MODES = [['current', 'On the site now'], ['band', '1 · White band (earlier draft)'], ['top', '2 · Strip under the search'], ['dark', '3 · Joined to the dark band']];
   var TYPES = [['auto', 'Automobile'], ['moto', 'Motorcycle'], ['atv', 'ATV']];
   var mode = (new URLSearchParams(location.search).get('place')) || 'band';
   var type = 'auto';
@@ -51,7 +51,7 @@
     section.className = 'makes';
     if (mode === 'current') {
       original.parent.insertBefore(section, original.next);
-      if (!section.querySelector('#makes-grid')) location.reload();
+      if (!section.querySelector('#makes-top')) location.reload();
       return;
     }
     if (mode === 'top') lots.parentNode.insertBefore(section, lots); else original.parent.insertBefore(section, original.next);

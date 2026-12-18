@@ -11,9 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/hero-poster.jpg">
-  <link rel="stylesheet" href="css/styles.css?v=12">
+  <link rel="stylesheet" href="css/styles.css?v=13">
   <link rel="stylesheet" href="variants/makes.css?v=1">
-  <link rel="stylesheet" href="variants/context.css?v=1">
+  <link rel="stylesheet" href="variants/context.css?v=2">
 </head>
 <body>
   <a class="skip-link" href="#search">Skip to search</a>
@@ -134,17 +134,16 @@
     <div class="lot-sections" id="lot-sections"></div>
 
     <section class="makes" id="makes" aria-labelledby="makes-title">
-      <div class="makes__head">
-        <h2 id="makes-title">Popular makes</h2>
-        <div class="segmented" id="makes-tabs" role="group" aria-label="Vehicle type"></div>
-        <label class="makes__filter">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="search" id="makes-filter" placeholder="Find a make" aria-label="Find a make" autocomplete="off">
-        </label>
+      <div class="makes__inner">
+        <div class="makes__head">
+          <h2 id="makes-title">Popular makes</h2>
+          <div class="makes__tabs" id="makes-tabs" role="group" aria-label="Vehicle type"></div>
+          <a class="see-all" href="#">All makes<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <ul class="makes__top" id="makes-top"></ul>
+        <ul class="makes__rest" id="makes-rest"></ul>
+        <button type="button" class="makes__more" id="makes-more"></button>
       </div>
-      <ul class="makes__grid" id="makes-grid"></ul>
-      <button type="button" class="makes__more" id="makes-more"></button>
-      <p class="makes__empty" id="makes-empty" hidden></p>
     </section>
     <section class="logistics" id="logistics" aria-labelledby="logistics-title">
       <div class="logistics__head">
@@ -178,8 +177,8 @@
     <p>BidCars home page prototype. Lot data on this page is sample content.</p>
   </footer>
 
-  <script src="js/data.js?v=12" defer></script>
-  <script src="js/app.js?v=12" defer></script>
-  <script src="variants/context.js?v=2" defer></script>
+  <script src="js/data.js?v=13" defer></script>
+  <script src="js/app.js?v=13" defer></script>
+  <script src="variants/context.js?v=3" defer></script>
 </body>
 </html>
