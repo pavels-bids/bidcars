@@ -70,3 +70,5 @@
   .st-read { min-width: 0; max-width: calc(100% - 40px); }
 }
 @media (max-width: 640px) { .st-stage { height: 600px; } .st-topright { left: 12px; right: 12px; top: 12px; justify-content: space-between; } .st-settings { right: 12px; top: 66px; bottom: 12px; } }
+
+.st-frame .fl-tag { transition: opacity .25s ease; }

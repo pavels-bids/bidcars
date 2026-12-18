@@ -17,8 +17,8 @@ export function truckMaterials(look) {
   }
   const dark = look === 'graphite';
   return {
-    cab: paint(dark ? 0x232A33 : 0xF2F5F8), cabAccent: paint(0x249AF3),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x0E1A26, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.6 }),
+    cab: paint(dark ? 0x232A33 : look === 'box' ? 0x1F86DB : 0xF2F5F8), cabAccent: paint(look === 'box' ? 0xF2F5F8 : 0x249AF3),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x08121C, roughness: 0.25, metalness: 0.1, envMapIntensity: 0.35 }),
     dark: std(0x161B21, { roughness: 0.75 }), frame: std(dark ? 0x3A4452 : 0xB3202A, { roughness: 0.45, metalness: 0.4 }),
     tyre: std(0x0E1114, { roughness: 0.95 }), rim: std(0xC8CFD8, { roughness: 0.3, metalness: 0.8 }),
     box: paint(look === 'boxBlue' ? 0x1F86DB : 0xF3F6F9),
@@ -97,16 +97,18 @@ export function buildTruck(M, look, opts) {
 
   /* ---- tractor: origin under the fifth wheel (the hitch), cab ahead of it ---- */
   const t = new Body();
-  const cabSide = [[0.12, 0.085], [0.12, 0.4], [0.3, 0.4], [0.345, 0.385], [0.385, 0.255], [0.4, 0.235], [0.4, 0.085]];
+  /* cab-over tractor: flat nose, a big raked windshield you can see from above, roof deflector behind it */
+  const cabSide = [[0.12, 0.085], [0.12, 0.4], [0.25, 0.4], [0.268, 0.394], [0.392, 0.256], [0.402, 0.236], [0.402, 0.085]];
   t.add(profile(cabSide, 0.27, 0.012), M.cab);
-  t.box(0.275, 0.06, 0.286, M.cabAccent, 0, 0.165, 0.26);                       // colour band around the cab
-  t.add(new THREE.BoxGeometry(0.225, 0.125, 0.008), M.glass, 0, 0.32, 0.371, -0.3);                                                   // windshield, leaning back
-  [-1, 1].forEach((s) => { t.box(0.006, 0.085, 0.1, M.glass, s * 0.137, 0.315, 0.28); t.box(0.02, 0.05, 0.012, M.dark, s * 0.16, 0.31, 0.35); });   // side windows, mirrors
-  t.box(0.24, 0.05, 0.02, M.dark, 0, 0.11, 0.4); t.box(0.2, 0.07, 0.008, M.dark, 0, 0.2, 0.404);                                            // bumper, grille
-  t.add(profile([[0.13, 0.4], [0.13, 0.45], [0.26, 0.4]], 0.24, 0.006), M.cab);                                                              // roof fairing
+  t.box(0.275, 0.055, 0.288, M.cabAccent, 0, 0.16, 0.26);                       // colour band around the cab
+  t.add(new THREE.BoxGeometry(0.24, 0.178, 0.01), M.glass, 0, 0.329, 0.336, -0.733);                // windshield: wide, dark, raked so far back that it shows from above
+  t.add(new THREE.BoxGeometry(0.05, 0.006, 0.012), M.dark, 0.05, 0.288, 0.382, -0.733);              // wiper
+  [-1, 1].forEach((s) => { t.box(0.006, 0.095, 0.1, M.glass, s * 0.137, 0.32, 0.2); t.box(0.02, 0.06, 0.014, M.dark, s * 0.163, 0.3, 0.345); });   // side windows, mirrors
+  t.box(0.25, 0.05, 0.02, M.dark, 0, 0.11, 0.402); t.box(0.2, 0.05, 0.008, M.dark, 0, 0.225, 0.406);                                            // bumper, grille
+  t.add(profile([[0.13, 0.4], [0.13, 0.462], [0.19, 0.455], [0.245, 0.4]], 0.25, 0.008), M.cab);                                                              // roof fairing
   t.box(0.2, 0.045, 0.5, M.dark, 0, 0.1, 0.12);                                                                                              // chassis
   [[0.3, 0.022], [-0.02, 0.05], [0.07, 0.05]].forEach((a) => [-1, 1].forEach((s) => { t.add(wheelGeo(0.055, a[1]), M.tyre, s * (0.135 - a[1] / 2 + 0.01), 0.055, a[0]); t.add(wheelGeo(0.03, a[1] + 0.004), M.rim, s * (0.135 - a[1] / 2 + 0.01), 0.055, a[0]); }));
-  [-1, 1].forEach((s) => t.box(0.04, 0.022, 0.006, M.lamp, s * 0.095, 0.125, 0.411));                                                       // headlights
+  [-1, 1].forEach((s) => t.box(0.045, 0.024, 0.006, M.lamp, s * 0.097, 0.17, 0.407));                                                       // headlights
   const tractor = t.build(o.shadows);
 
   /* ---- trailer: origin at the hitch, body runs back towards -z ---- */

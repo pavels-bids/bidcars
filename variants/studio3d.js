@@ -5,8 +5,8 @@ import { RenderPass } from './vendor/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './vendor/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from './vendor/jsm/environments/RoomEnvironment.js';
-import { HOME, PORTS, HUBS, DEST, zoneOf, label, loadEurope, animate, esc, clamp } from './delivery-common.js';
-import { truckMaterials, buildTruck } from './fleet-truck.js';
+import { HOME, PORTS, HUBS, zoneOf, label, animate, esc, clamp } from './delivery-common.js';
+import { truckMaterials, buildTruck } from './fleet-truck.js?v=4';
 
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -52,16 +52,15 @@ const ROUTES = [
    THEMES: all light. css values colour the legend and the labels.
    ===================================================================== */
 const THEMES = [
-  /* In every theme the sea is clearly blue and fills the view to the horizon, countries we don't serve are a
-     neutral land colour that can't be mistaken for water, and pickup countries are never blue. */
-  { id: 'mint', name: 'Atlas', sea: 0xB9D6F2, home: 0x8FE0B4, eu: 0xF4E3AE, other: 0xE7E3DB, edgeHome: 0x00A05F, edgeEu: 0xD19A1A, glowHome: 'rgba(0,200,120,.8)', glowEu: 'rgba(225,170,40,.4)', road: 0x008F58, core: 0x00C27A, port: 0x16365F, hub: 0xE2572B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#7A5708' },
-  { id: 'violet', name: 'Mint & violet', sea: 0xBDD8F3, home: 0x9BE4C1, eu: 0xD2C5F5, other: 0xEAE7EF, edgeHome: 0x00A868, edgeEu: 0x7A5CE0, glowHome: 'rgba(0,210,130,.8)', glowEu: 'rgba(124,92,214,.4)', road: 0x00935C, core: 0x00C781, port: 0x2B2A6B, hub: 0xE7862B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#4B36A0' },
-  { id: 'brand', name: 'BidCars blue', sea: 0xD3E3EC, home: 0x5CAEF2, eu: 0xF0DDB4, other: 0xECECE8, edgeHome: 0x0F6FC4, edgeEu: 0xC9972A, glowHome: 'rgba(36,154,243,.85)', glowEu: 'rgba(215,165,60,.36)', road: 0x0B5DA8, core: 0xFFFFFF, port: 0x10243C, hub: 0xE2572B, sun: 0xFFFFFF, text: '#0A3F73', textEu: '#7A5708' },
-  { id: 'sand', name: 'Warm sand', sea: 0xBFD8EC, home: 0x97DBB3, eu: 0xF2C7A2, other: 0xEADFCB, edgeHome: 0x00A060, edgeEu: 0xD9772B, glowHome: 'rgba(0,200,120,.75)', glowEu: 'rgba(220,120,50,.36)', road: 0x008F58, core: 0x00C27A, port: 0x16365F, hub: 0x7A4BD0, sun: 0xFFE4C6, text: '#075C3B', textEu: '#8A4310' },
-  { id: 'coral', name: 'Coral & teal', sea: 0xC6DFEA, home: 0x86D8C8, eu: 0xF7C2B0, other: 0xE9E4DE, edgeHome: 0x0A9482, edgeEu: 0xE5673F, glowHome: 'rgba(14,180,160,.8)', glowEu: 'rgba(229,103,63,.36)', road: 0x0B8777, core: 0x14BFA8, port: 0x123B4A, hub: 0x7A4BD0, sun: 0xFFF4E8, text: '#07594F', textEu: '#9A3A18' },
-  { id: 'mono', name: 'Mono + green', sea: 0xCBD9E8, home: 0x80DDB0, eu: 0xBCC3CE, other: 0xEFF0F2, edgeHome: 0x00A868, edgeEu: 0x6F7B8C, glowHome: 'rgba(0,214,134,.9)', glowEu: 'rgba(100,112,130,.3)', road: 0x00935C, core: 0x00C781, port: 0x1B2430, hub: 0x1B2430, sun: 0xFFFFFF, text: '#075C3B', textEu: '#3E4855' },
-  { id: 'deep', name: 'Deep sea', sea: 0x93BFEA, home: 0xA9EDCB, eu: 0xFBEDC4, other: 0xF3F0EA, edgeHome: 0x00A868, edgeEu: 0xD9A520, glowHome: 'rgba(120,255,200,.75)', glowEu: 'rgba(255,225,140,.45)', road: 0x008F58, core: 0x00C27A, port: 0x0E2747, hub: 0xE2572B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#7A5708' },
-  { id: 'glow', name: 'Daylight glow', sea: 0xAECBE6, home: 0x86D9B2, eu: 0xEBDCA6, other: 0xD9D6CF, edgeHome: 0x8CFFD0, edgeEu: 0xFFE9A0, hdr: true, glowHome: 'rgba(0,224,140,.9)', glowEu: 'rgba(240,190,60,.5)', road: 0x00A86B, core: 0xC4FFE6, port: 0x16365F, hub: 0xE2572B, sun: 0xFFFFFF, text: '#064E33', textEu: '#6B4C06' }
+  /* Every theme follows the same rule: home delivery is green, pickup countries are blue, countries we don't serve
+     are a neutral grey, and the sea is a paler, clearly different blue that runs to the horizon. */
+  { id: 'mint', name: 'Classic', sea: 0xC6DDF3, home: 0x9FE5C2, eu: 0x8FAEF3, other: 0xE2E5E9, edgeHome: 0x00A868, edgeEu: 0x2F74E8, glowHome: 'rgba(0,214,134,.8)', glowEu: 'rgba(47,116,232,.34)', road: 0x00935C, core: 0x00C781, port: 0x16365F, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#1B3F8F' },
+  { id: 'deep', name: 'Deeper water', sea: 0xBAD6EF, home: 0xA3E8C6, eu: 0x93A9F2, other: 0xE8EAED, edgeHome: 0x00A868, edgeEu: 0x3D5BE0, glowHome: 'rgba(0,214,134,.8)', glowEu: 'rgba(61,91,224,.34)', road: 0x00935C, core: 0x00C781, port: 0x12284A, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#22358F' },
+  { id: 'teal', name: 'Teal water', sea: 0xBFE3E6, home: 0x9FE5C2, eu: 0x8FAEF3, other: 0xE4E6EA, edgeHome: 0x00A868, edgeEu: 0x2F74E8, glowHome: 'rgba(0,214,134,.8)', glowEu: 'rgba(47,116,232,.34)', road: 0x00935C, core: 0x00C781, port: 0x16365F, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#1B3F8F' },
+  { id: 'arctic', name: 'Arctic', sea: 0xCFE2F2, home: 0x9DE3D4, eu: 0xA9C3F2, other: 0xE8EBEF, edgeHome: 0x00A08A, edgeEu: 0x4B76D9, glowHome: 'rgba(0,196,170,.8)', glowEu: 'rgba(75,118,217,.32)', road: 0x008C78, core: 0x00C2A6, port: 0x1D3F7A, hub: 0xF08A3C, sun: 0xF4F8FF, text: '#065B4F', textEu: '#274A94' },
+  { id: 'lavender', name: 'Violet pickup', sea: 0xC6DDF3, home: 0x9FE5C2, eu: 0xC6BBF3, other: 0xE4E5EA, edgeHome: 0x00A868, edgeEu: 0x7459D8, glowHome: 'rgba(0,214,134,.8)', glowEu: 'rgba(116,89,216,.36)', road: 0x00935C, core: 0x00C781, port: 0x2B2A6B, hub: 0xE7862B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#45319A' },
+  { id: 'mono', name: 'Mono + green', sea: 0xC9DAEA, home: 0x8FE3BC, eu: 0xB5C1D4, other: 0xEDEFF2, edgeHome: 0x00A868, edgeEu: 0x66748A, glowHome: 'rgba(0,214,134,.9)', glowEu: 'rgba(100,116,140,.28)', road: 0x00935C, core: 0x00C781, port: 0x1B2430, hub: 0x1B2430, sun: 0xFFFFFF, text: '#075C3B', textEu: '#39465A' },
+  { id: 'glow', name: 'Daylight glow', sea: 0xC3D8EC, home: 0x86D9B2, eu: 0x8FB4EE, other: 0xD3D8DF, edgeHome: 0x8CFFD0, edgeEu: 0xA8D4FF, hdr: true, glowHome: 'rgba(0,224,140,.9)', glowEu: 'rgba(70,150,255,.5)', road: 0x00A86B, core: 0xC4FFE6, port: 0x16365F, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#064E33', textEu: '#1A4279' }
 ];
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
@@ -88,7 +87,7 @@ function ui() {
     '<div class="st-topright"><div class="fl-seg" role="group" aria-label="Camera"><button type="button" data-cam="overview" aria-pressed="true">Overview</button><button type="button" data-cam="follow" aria-pressed="false">Follow a truck</button></div><button type="button" class="st-gear" aria-expanded="true" aria-controls="st-settings">Settings</button></div>' +
     '<div class="fl-glass st-read"><div class="fl-readout" aria-live="polite"></div></div>' +
     '<section class="st-settings" id="st-settings" aria-label="Map settings"><h3>Colour theme</h3><div class="st-themes" role="group" aria-label="Colour theme">' +
-    THEMES.map((t) => '<button type="button" data-theme="' + t.id + '" title="' + esc(t.name) + '"><span style="background:' + hex(t.sea) + '"><i style="background:' + hex(t.home) + ';border-color:' + hex(t.hdr ? 0x00A868 : t.edgeHome) + '"></i><i style="background:' + hex(t.eu) + ';border-color:' + hex(t.hdr ? 0xD9A520 : t.edgeEu) + '"></i></span>' + esc(t.name) + '</button>').join('') + '</div>' +
+    THEMES.map((t) => '<button type="button" data-theme="' + t.id + '" title="' + esc(t.name) + '"><span style="background:' + hex(t.sea) + '"><i style="background:' + hex(t.home) + ';border-color:' + hex(t.hdr ? 0x00A868 : t.edgeHome) + '"></i><i style="background:' + hex(t.eu) + ';border-color:' + hex(t.hdr ? 0x2F74E8 : t.edgeEu) + '"></i></span>' + esc(t.name) + '</button>').join('') + '</div>' +
     '<h3>Trucks</h3><div class="st-pills" role="group" aria-label="Truck type">' + TRUCKS.map((t) => '<button type="button" data-look="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
     SLIDERS.slice(0, 4).map(slider).join('') + '<h3>Map</h3>' + SLIDERS.slice(4, 8).map(slider).join('') + '<h3>Camera</h3>' + SLIDERS.slice(8).map(slider).join('') +
     '<h3>Show</h3>' + TOGGLES.map((t) => '<label class="st-check"><input type="checkbox" data-toggle="' + t[0] + '"><span>' + t[1] + '</span></label>').join('') +
@@ -118,17 +117,14 @@ async function build(root) {
 
   /* ---- countries ---- */
   const HT = { home: 0.3, eu: 0.15, other: 0.07 };
-  const raw = (await loadEurope()).filter((c) => c.name !== 'Greenland');
+  const raw = (await fetch(new URL('data/europe.json?v=2', import.meta.url)).then((r) => r.json())).filter((c) => c.name !== 'Greenland');
   const zoneMat = { home: new THREE.MeshStandardMaterial({ roughness: 0.78 }), eu: new THREE.MeshStandardMaterial({ roughness: 0.78 }), other: new THREE.MeshStandardMaterial({ roughness: 0.78 }) };
   const edgeMat = { home: new THREE.LineBasicMaterial({ toneMapped: false }), eu: new THREE.LineBasicMaterial({ toneMapped: false }), other: new THREE.LineBasicMaterial({ transparent: true, opacity: 0.9, toneMapped: false }) };
   const slabs = {}, lookup = [], land = new THREE.Group(); scene.add(land);
   raw.forEach((ct) => {
     const zone = zoneOf(ct.name), h = HT[zone], mat = zoneMat[zone].clone();
     const group = new THREE.Group(); group.userData = { name: ct.name, zone, mat };
-    ct.polys.forEach((ring0) => {
-      /* the map data stops at 74°N and 60°E; islands and capes cut by that edge collapse into long slivers, so drop them */
-      if (ring0.every((p) => p[1] >= 70)) return;
-      const ring = ring0.some((p) => p[1] >= 73.9) ? ring0.filter((p) => p[1] < 71.5) : ring0; if (ring.length < 4) return;
+    ct.polys.forEach((ring) => {
       let a = 1e9, b = -1e9, c = 1e9, d = -1e9; ring.forEach((p) => { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); }); lookup.push({ ring, box: [a, b, c, d], zone });
       const geo = new THREE.ExtrudeGeometry(new THREE.Shape(ring.map((p) => new THREE.Vector2(X(p[0]), p[1] - 50))), { depth: h, bevelEnabled: false }); geo.rotateX(-Math.PI / 2);
       const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; mesh.castShadow = zone !== 'other'; mesh.userData.country = group; group.add(mesh);
@@ -175,9 +171,9 @@ async function build(root) {
   const matCache = {};
   const mats = (look) => matCache[look] || (matCache[look] = (() => { const m = truckMaterials(look); Object.values(m).flat().forEach((x) => { if (x && x.isMeshStandardMaterial) { x.envMap = envTex; x.envMapIntensity = (x.envMapIntensity || 1) * 0.55; } }); return m; })());
   /* soft contact shadow under each truck: a blurred dark patch that travels with it, nudged away from the sun */
-  const sc = document.createElement('canvas'); sc.width = 64; sc.height = 128; { const x = sc.getContext('2d'); x.filter = 'blur(9px)'; x.fillStyle = '#000'; x.beginPath(); x.roundRect(17, 22, 30, 84, 12); x.fill(); if (!x.filter || x.filter === 'none') { const g = x.createRadialGradient(32, 64, 4, 32, 64, 46); g.addColorStop(0, 'rgba(0,0,0,.8)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.clearRect(0, 0, 64, 128); x.fillStyle = g; x.fillRect(0, 0, 64, 128); } }
-  const blobMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, opacity: 0.6, color: 0x0C1A26 });
-  const blob = (w, l, z) => { const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, blobMat); m.position.set(0.05, 0.012, z); m.renderOrder = 2; return m; };
+  const sc = document.createElement('canvas'); sc.width = 64; sc.height = 128; { const x = sc.getContext('2d'); x.filter = 'blur(5px)'; x.fillStyle = '#000'; x.beginPath(); x.roundRect(12, 14, 40, 100, 10); x.fill(); if (!x.filter || x.filter === 'none') { const g = x.createRadialGradient(32, 64, 4, 32, 64, 46); g.addColorStop(0, 'rgba(0,0,0,.8)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.clearRect(0, 0, 64, 128); x.fillStyle = g; x.fillRect(0, 0, 64, 128); } }
+  const blobMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, opacity: 0.45, color: 0x0C1A26 });
+  const blob = (w, l, z) => { const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, blobMat); m.position.set(0.06, 0.012, z); m.renderOrder = 2; return m; };
   let fleet = [];
   function buildFleet() {
     fleet.forEach((k) => { scene.remove(k.tractor, k.trailer); [k.tractor, k.trailer].forEach((g) => g.traverse((o) => { if (o.geometry) o.geometry.dispose(); })); });
@@ -187,8 +183,8 @@ async function build(root) {
     routes.forEach((r, ri) => {
       const count = Math.max(1, Math.round(r.len / 5.5 * r.w * S.traffic));
       for (let i = 0; i < count; i++) {
-        const look = looks[(ri + i) % looks.length], m = buildTruck(mats(look), look, { seed: ri * 3 + i });
-        m.tractor.add(blob(0.95, 0.9, 0.26)); m.trailer.add(blob(1.0, 1.75, -0.44));
+        const look = looks[(ri + i) % looks.length], m = buildTruck(mats(look), look, { seed: ri * 3 + i, shadows: false });
+        m.shade = blob(0.62, 1.9, -0.2); m.trailer.add(m.shade); /* one soft patch under the whole truck instead of a hard cast shadow */
         scene.add(m.tractor, m.trailer);
         /* every truck starts somewhere along its own route, heading away from the port; the traffic rules below sort out the spacing */
         /* start somewhere along its own route where there is room; if the road is full, wait at the port for a slot */
@@ -203,12 +199,13 @@ async function build(root) {
       }
     });
     root.fleet = fleet; /* handy for inspecting the traffic from the console */
+    root.probe = (lon, lat) => { const x = X(lon), z = Z(lat), down = new THREE.Raycaster(new THREE.Vector3(x, 50, z), new THREE.Vector3(0, -1, 0)); const hit = down.intersectObjects(Object.values(slabs), true).find((h) => h.object.userData.country); return [hit ? hit.object.userData.country.userData.zone : 'sea', zoneAt(x, z) || 'sea']; };
   }
 
   /* ---- pins and labels ---- */
   const portMat = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }), hubMat = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 });
   const pins = [], tags = [];
-  const tag = (text, pos, cls, base) => { const el = document.createElement('span'); el.className = 'fl-tag ' + cls; el.textContent = text; labels.appendChild(el); const g = { el, pos, base, y0: pos.y - base, kind: cls.indexOf('country') !== -1 ? 'C' : 'P' }; tags.push(g); return el; };
+  const tag = (text, pos, cls, base) => { const el = document.createElement('span'); el.className = 'fl-tag ' + cls; el.textContent = text; labels.appendChild(el); const g = { el, pos, base, y0: pos.y - base, kind: cls.indexOf('country') !== -1 ? 'C' : 'P', pri: cls.indexOf('port') !== -1 ? 0 : cls.indexOf('hub') !== -1 ? 1 : cls.indexOf('--home') !== -1 ? 2 : cls.indexOf('--eu') !== -1 ? 3 : 4, ox: 0, oy: 0, shown: true }; tags.push(g); return el; };
   const pin = (p, hub) => { const base = hub ? HT.home : HT.eu, m = hub ? hubMat : portMat; const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 8), m), head = new THREE.Mesh(hub ? new THREE.BoxGeometry(0.13, 0.13, 0.13) : new THREE.SphereGeometry(0.085, 24, 18), m); stem.castShadow = head.castShadow = true; if (hub) head.rotation.y = 0.78; scene.add(stem, head); pins.push({ p, base, stem, head, name: p[0] }); tag(p[0], at(p[1], p[2], base + 0.82), hub ? 'fl-tag--hub' : 'fl-tag--port', base); };
   PORTS.forEach((p) => pin(p, false)); HUBS.forEach((p) => pin(p, true));
   const NAME_AT = { Poland: [52.9, 20.4], Austria: [47.45, 14.3], Belgium: [50.45, 4.9], Czechia: [49.5, 15.4], Denmark: [56.1, 9.3], Germany: [50.4, 10.2], Luxembourg: [49.85, 6.6], Netherlands: [52.75, 6.1], Slovakia: [48.75, 19.6], France: [46.7, 2.4], Spain: [40.3, -3.6], Portugal: [39.7, -8.1], Italy: [43.0, 12.4], Ireland: [53.2, -8.0], Sweden: [59.2, 15.0], Hungary: [47.1, 19.4], Romania: [45.9, 24.9], Bulgaria: [42.7, 25.3], Greece: [39.6, 21.9], Croatia: [45.5, 16.3], Lithuania: [55.4, 24.4], Latvia: [56.9, 25.2], Estonia: [58.7, 25.6],
@@ -224,15 +221,15 @@ async function build(root) {
   function applyTheme() {
     T = THEMES.filter((t) => t.id === S.theme)[0] || THEMES[0];
     const k = T.hdr ? 1.9 : 1;
-    /* the haze at the horizon is a paler shade of the sea, so water runs to the edge of the view instead of fading to white */
-    const haze = new THREE.Color(T.sea).lerp(new THREE.Color(0xFFFFFF), 0.3); scene.background.copy(haze); scene.fog.color.copy(haze); seaMat.color.setHex(T.sea); sun.color.setHex(T.sun);
+    /* the haze at the horizon is the colour of the sea itself, so water runs to the edge of the view instead of fading to white */
+    const haze = new THREE.Color(T.sea).lerp(new THREE.Color(0xFFFFFF), 0.1); scene.background.copy(haze); scene.fog.color.copy(haze); seaMat.color.setHex(T.sea); sun.color.setHex(T.sun);
     Object.values(slabs).forEach((g) => { g.userData.base = new THREE.Color(T[g.userData.zone]); });
     edgeMat.home.color.setHex(T.edgeHome).multiplyScalar(k); edgeMat.eu.color.setHex(T.edgeEu).multiplyScalar(T.hdr ? 1.55 : 1); edgeMat.other.color.setHex(T.other).offsetHSL(0, 0.05, -0.3); edgeMat.other.opacity = 1; /* neighbours get a clearly darker outline */
     routes.forEach((r) => { r.bed.material.color.setHex(T.road); r.core.material.color.setHex(T.core).multiplyScalar(T.hdr ? 2.2 : 1.12); });
     Object.values(ends).forEach((e) => e.mesh.material.color.setHex(T.core).multiplyScalar(T.hdr ? 2.2 : 1.12));
     portMat.color.setHex(T.port); portMat.emissive.setHex(T.port); portMat.emissiveIntensity = 0.25; hubMat.color.setHex(T.hub); hubMat.emissive.setHex(T.hub); hubMat.emissiveIntensity = 0.25;
     paintGlow(T);
-    const css = { '--z-home': hex(T.home), '--z-home-edge': hex(T.hdr ? 0x00A868 : T.edgeHome), '--z-eu': hex(T.eu), '--z-eu-edge': hex(T.hdr ? 0xD9A520 : T.edgeEu), '--z-port': hex(T.port), '--z-hub': hex(T.hub), '--z-route': hex(T.hdr || T.core === 0xFFFFFF ? T.road : T.core), '--z-text': T.text, '--z-text-eu': T.textEu };
+    const css = { '--z-home': hex(T.home), '--z-home-edge': hex(T.hdr ? 0x00A868 : T.edgeHome), '--z-eu': hex(T.eu), '--z-eu-edge': hex(T.hdr ? 0x2F74E8 : T.edgeEu), '--z-port': hex(T.port), '--z-hub': hex(T.hub), '--z-route': hex(T.hdr || T.core === 0xFFFFFF ? T.road : T.core), '--z-text': T.text, '--z-text-eu': T.textEu };
     Object.keys(css).forEach((n) => frame.style.setProperty(n, css[n]));
     $$('[data-theme]', root).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-theme') === T.id)));
     applyLook(); paint();
@@ -242,7 +239,7 @@ async function build(root) {
     glowMat.opacity = Math.min(1, S.halo); glow.visible = S.halo > 0.01;
     sun.intensity = 2.7 * (0.55 + 0.45 * Math.min(1, S.shadow)); hemi.intensity = 1.15 + 0.5 * (1 - Math.min(1, S.shadow)); sun.castShadow = S.shadow > 0.02; sun.shadow.intensity = Math.min(1, S.shadow);
     routes.forEach((r) => { r.fl.visible = S.flow && !r.dim; });
-    blobMat.opacity = Math.min(0.85, 0.42 * S.shadow);
+    blobMat.opacity = Math.min(0.9, 0.56 * S.shadow);
     labels.classList.toggle('no-c', !S.labelsC); labels.classList.toggle('no-p', !S.labelsP);
   }
   function applyHeight() {
@@ -351,6 +348,8 @@ async function build(root) {
       const ub = clamp(u - (k.trailerLen * SC) / r.len, 0, 1); r.flat.getPointAt(ub, q); q.y = yAt(r, ub) + 0.012;
       k.tractor.position.copy(p); k.tractor.lookAt(p.x + tan.x, p.y + (p.y - q.y) * 0.5, p.z + tan.z);
       k.trailer.position.copy(p); k.trailer.lookAt(p.x + (p.x - q.x), p.y + (p.y - q.y), p.z + (p.z - q.z));
+      /* slide the patch away from the sun: the offset is fixed on the ground, so turn it into the trailer's own axes */
+      const fx = p.x - q.x, fz = p.z - q.z, fl = Math.hypot(fx, fz) || 1, ox = 0.17, oz = -0.13; k.shade.position.x = (ox * (-fz) + oz * fx) / fl * -1; k.shade.position.z = -0.2 + (ox * fx + oz * fz) / fl;
       k.tail.color.setRGB(braking ? 3.2 : 1.1, braking ? 0.25 : 0.12, 0.08); k.pos.copy(p);
     }
     let ei = 0; Object.values(ends).forEach((e) => { e.mesh.scale.setScalar((1 + 0.25 * Math.sin(t * 2.4 + ei++)) * Math.max(0.6, S.road)); });
@@ -362,8 +361,21 @@ async function build(root) {
     const kk = 1 - Math.pow(0.0015, dt || 0.016); cam.target.lerp(cam.goal, kk); cam.dist += (cam.goalDist - cam.dist) * kk;
     const dist = cam.dist / (cam.follow ? 1 : S.zoom), az = cam.az + cam.userAz + (loop.still ? 0 : Math.sin(t * 0.11) * 0.16 * S.spin + (cam.follow ? t * 0.06 : 0)), pol = clamp(S.tilt + (cam.follow ? 0.28 : 0), 0.15, 1.33);
     camera.position.set(cam.target.x + dist * Math.sin(pol) * Math.sin(az), dist * Math.cos(pol), cam.target.z + dist * Math.sin(pol) * Math.cos(az)); camera.lookAt(cam.target.x, 0.15, cam.target.z);
+    scene.fog.near = dist * 1.5; scene.fog.far = dist * 3.4; /* haze starts well behind the map at any zoom */
     composer.render();
-    tags.forEach((g) => { v.copy(g.pos).project(camera); const on = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02; g.el.style.display = on ? '' : 'none'; if (on) g.el.style.transform = 'translate(-50%,-50%) translate(' + ((v.x + 1) / 2 * W).toFixed(1) + 'px,' + ((1 - v.y) / 2 * Hh).toFixed(1) + 'px)'; });
+    /* labels: pins first, then countries; a pill that would sit on another pill steps aside, a country name that would sit under anything fades out */
+    if (!tags.sorted) { tags.sorted = tags.slice().sort((a, b) => a.pri - b.pri); }
+    const placed = [], hit = (x, y, w, h, pad) => placed.some((b) => Math.abs(x - b.x) < (w + b.w) / 2 + pad && Math.abs(y - b.y) < (h + b.h) / 2 + pad);
+    tags.sorted.forEach((g) => {
+      v.copy(g.pos).project(camera); const on = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02; g.el.style.display = on ? '' : 'none'; if (!on) return;
+      if (!g.w) { g.w = g.el.offsetWidth; g.h = g.el.offsetHeight; } if (!g.w) return;
+      const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * Hh; let tx = 0, ty = 0, show = true;
+      if (g.kind === 'P') { const c = [[0, 0], [0, -g.h - 4], [g.w * 0.6, -g.h * 0.6], [-g.w * 0.6, -g.h * 0.6], [0, -2 * g.h - 8], [g.w * 0.7, 0], [-g.w * 0.7, 0], [0, g.h + 4]]; const k = c.find((o) => !hit(x + o[0], y + o[1], g.w, g.h, 3)) || c[0]; tx = k[0]; ty = k[1]; }
+      else show = !hit(x, y, g.w, g.h, g.shown ? 2 : 8) || g.el.classList.contains('is-hot');
+      g.ox += (tx - g.ox) * 0.18; g.oy += (ty - g.oy) * 0.18; g.shown = show; g.el.style.opacity = show ? '' : '0';
+      if (show) placed.push({ x: x + tx, y: y + ty, w: g.w, h: g.h });
+      g.el.style.transform = 'translate(-50%,-50%) translate(' + (x + g.ox).toFixed(1) + 'px,' + (y + g.oy).toFixed(1) + 'px)';
+    });
     labels.classList.toggle('is-near', dist < 12);
   });
 
