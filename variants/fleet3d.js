@@ -37,6 +37,11 @@ const THEMES = {
     zone: { home: 0xA6E8CA, eu: 0xB4D2F6, other: 0xD9DFE7 }, height: { home: 0.3, eu: 0.15, other: 0.07 },
     edge: { home: new THREE.Color(0x00A868), eu: new THREE.Color(0x2F8CFF), other: new THREE.Color(0xFFFFFF) }, glow: { home: 'rgba(0,214,134,.85)', eu: 'rgba(58,140,255,.42)' }, glowBlend: THREE.NormalBlending,
     road: 0x00935C, core: hdr(0x00C781, 1.12), flow: hdr(0xE9FFF6, 2.0), port: 0x1C6FD1, hub: 0xE79A2B, hemi: [0xFFFFFF, 0xC9D6E4, 1.15], sun: [0xFFFFFF, 2.7, [-10, 18, 9]], env: 0.55 },
+  /* daylight, but tuned so glow still shows: mid-tone land and water, over-bright outlines and thin routes */
+  day: { dark: false, bg: 0xD9E3EE, sea: 0xCFDBE8, fog: [0xD9E3EE, 30, 52], tone: THREE.NoToneMapping, exposure: 1, bloom: [0.75, 0.7, 0.98], roadW: [0.034, 0.0085, 0.016],
+    zone: { home: 0x86D9B2, eu: 0x97BFEE, other: 0xC4CEDA }, height: { home: 0.3, eu: 0.15, other: 0.07 },
+    edge: { home: hdr(0x8CFFD0, 1.9), eu: hdr(0xA8D4FF, 1.55), other: new THREE.Color(0xE9EEF4) }, glow: { home: 'rgba(0,224,140,.9)', eu: 'rgba(70,150,255,.5)' }, glowBlend: THREE.NormalBlending,
+    road: 0x00A86B, core: hdr(0xC4FFE6, 2.2), flow: hdr(0xFFFFFF, 2.6), port: 0x1C6FD1, hub: 0xE79A2B, hemi: [0xFFFFFF, 0xB9C8D9, 1.1], sun: [0xFFFFFF, 2.5, [-10, 18, 9]], env: 0.55 },
   blueprint: { dark: false, bg: 0xF7F9FC, sea: 0xF7F9FC, grid: [0xDCE4EE, 0xEAEFF5], fog: [0xF7F9FC, 34, 60], tone: THREE.NoToneMapping, exposure: 1, bloom: [0.22, 0.5, 1.0],
     zone: { home: 0xE2F9EE, eu: 0xE6F0FE, other: 0xFFFFFF }, height: { home: 0.26, eu: 0.13, other: 0.05 },
     edge: { home: new THREE.Color(0x00A868), eu: new THREE.Color(0x2F7FEA), other: new THREE.Color(0xBAC5D2) }, glow: { home: 'rgba(0,190,120,.38)', eu: 'rgba(58,130,240,.22)' }, glowBlend: THREE.NormalBlending,
@@ -57,7 +62,8 @@ const VARIANTS = {
   c: { theme: 'blueprint', layout: 'right', truck: ['clay'], ortho: true },
   d: { theme: 'night', layout: 'night', truck: ['graphite'], lights: true },
   e: { theme: 'golden', layout: 'top', truck: ['box'] },
-  f: { theme: 'light', layout: 'board', truck: ['carrier', 'boxBlue', 'box'] }
+  f: { theme: 'light', layout: 'board', truck: ['carrier', 'boxBlue', 'box'] },
+  g: { theme: 'day', layout: 'night', truck: ['carrier'] }
 };
 
 /* ---------- the explanatory pieces every layout places differently ---------- */
@@ -167,12 +173,12 @@ async function build(root, id) {
   const flow = flowTexture();
   const routes = HOME.map((name) => {
     const curve = new THREE.CatmullRomCurve3(ROADS[name].map((p) => at(p[0], p[1], TOP)), false, 'centripetal');
-    const len = curve.getLength(), n = Math.round(len * 14);
-    const bed = new THREE.Mesh(ribbon(curve, 0.075, TOP + 0.004, n), new THREE.MeshBasicMaterial({ color: T.road, transparent: true, opacity: T.dark ? 0.35 : 0.42, depthWrite: false }));
-    const core = new THREE.Mesh(ribbon(curve, T.dark ? 0.016 : 0.022, TOP + 0.008, n), new THREE.MeshBasicMaterial({ color: T.core, toneMapped: false, transparent: true }));
-    const fl = new THREE.Mesh(ribbon(curve, 0.03, TOP + 0.011, n), new THREE.MeshBasicMaterial({ color: T.flow, map: flow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    const len = curve.getLength(), n = Math.round(len * 14), RW = T.roadW || [0.075, T.dark ? 0.016 : 0.022, 0.03];
+    const bed = new THREE.Mesh(ribbon(curve, RW[0], TOP + 0.004, n), new THREE.MeshBasicMaterial({ color: T.road, transparent: true, opacity: T.dark ? 0.35 : 0.42, depthWrite: false }));
+    const core = new THREE.Mesh(ribbon(curve, RW[1], TOP + 0.008, n), new THREE.MeshBasicMaterial({ color: T.core, toneMapped: false, transparent: true }));
+    const fl = new THREE.Mesh(ribbon(curve, RW[2], TOP + 0.011, n), new THREE.MeshBasicMaterial({ color: T.flow, map: flow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
     scene.add(bed, core, fl);
-    const end = curve.getPointAt(1), ring = new THREE.Mesh(new THREE.RingGeometry(0.09, 0.13, 40), new THREE.MeshBasicMaterial({ color: T.core, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+    const end = curve.getPointAt(1), ring = new THREE.Mesh(new THREE.RingGeometry(T.roadW ? 0.07 : 0.09, T.roadW ? 0.09 : 0.13, 40), new THREE.MeshBasicMaterial({ color: T.core, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.copy(end).setY(TOP + 0.014); scene.add(ring);
     return { name, curve, len, bed, core, fl, ring, end, trucks: [] };
   });
