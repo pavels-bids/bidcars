@@ -1,12 +1,36 @@
-/* Delivery map studio: the chosen 3D map with live settings and colour themes. Preview only. */
+/* BidCars delivery map: 3D map of Europe with trucks driving from the four ports to the home-delivery countries.
+   Used by the home page (index.html, loaded lazily) and by the settings playground (variants/delivery-studio.html).
+   Mount point: <div data-delivery-map>. Add data-settings to show the settings panel and remember changes in the browser. */
 import * as THREE from 'three';
 import { EffectComposer } from './vendor/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from './vendor/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './vendor/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from './vendor/jsm/environments/RoomEnvironment.js';
-import { HOME, PORTS, HUBS, zoneOf, label, animate, esc, clamp } from './delivery-common.js';
-import { truckMaterials, buildTruck } from './fleet-truck.js?v=4';
+import { truckMaterials, buildTruck } from './truck.js?v=1';
+
+/* ---- delivery area ---- */
+const HOME = ['Poland', 'Austria', 'Belgium', 'Czechia', 'Denmark', 'Germany', 'Luxembourg', 'Netherlands', 'Slovakia'];
+const HOME_LABEL = { Czechia: 'Czech Republic', Luxembourg: 'Luxemburg' };
+const EU_OTHER = ['France', 'Spain', 'Portugal', 'Italy', 'Ireland', 'Sweden', 'Finland', 'Hungary', 'Romania', 'Bulgaria', 'Greece', 'Slovenia', 'Croatia', 'Lithuania', 'Latvia', 'Estonia', 'Cyprus'];
+const PORTS = [['Rotterdam, NL', 51.95, 4.14], ['Bremerhaven, DE', 53.54, 8.58], ['Gdynia, PL', 54.52, 18.53], ['Klaipeda, LT', 55.71, 21.13]]; /* [name, lat, lon] */
+const HUBS = [['Poznań, PL', 52.41, 16.93], ['Katowice, PL', 50.26, 19.02]];
+const zoneOf = (name) => HOME.indexOf(name) !== -1 ? 'home' : EU_OTHER.indexOf(name) !== -1 ? 'eu' : 'other';
+const label = (name) => HOME_LABEL[name] || name;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/* Runs tick(seconds, dt) every frame, but only while the element is on screen and the tab is visible.
+   With reduced motion it draws single still frames instead. */
+function animate(el, tick) {
+  let visible = false, raf = 0, last = 0, t = 0;
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frame = (now) => { raf = 0; if (!visible || document.hidden) return; const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now; t += dt; tick(t, dt); if (!still) raf = requestAnimationFrame(frame); };
+  const kick = () => { if (!raf && visible) { last = 0; raf = requestAnimationFrame(frame); } };
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; kick(); }, { rootMargin: '100px' }).observe(el);
+  document.addEventListener('visibilitychange', kick);
+  window.addEventListener('resize', () => { if (still) kick(); });
+  return { kick, still };
+}
 
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -80,14 +104,15 @@ const TRUCKS = [['mixed', 'Blue and white'], ['boxBlue', 'Blue only'], ['box', '
 const DEFAULTS = { theme: 'mint', truckLook: 'mixed', roadCol: 'theme' }; SLIDERS.forEach((s) => { DEFAULTS[s[0]] = s[5]; }); TOGGLES.forEach((t) => { DEFAULTS[t[0]] = t[2]; });
 const KEY = 'bidcars-map-studio';
 const load = () => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } };
-const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: settings just don't persist */ } };
+let canSave = false;
+const save = (s) => { if (!canSave) return; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: settings just don't persist */ } };
 
 function ui() {
   return '<div class="st-frame"><aside class="st-info"><h2>Delivery &amp; pickup options</h2>' +
     '<p class="st-sub"><i class="sw sw--home"></i>Home delivery to your doorstep available in:</p>' +
     '<ul class="st-list st-list--home">' + HOME.map((n) => '<li><button type="button" data-country="' + esc(n) + '">' + esc(label(n)) + '</button></li>').join('') + '</ul>' +
     '<p class="st-sub"><i class="sw sw--eu"></i>The rest of the EU: in-person pickup from:</p>' +
-    '<ul class="st-list st-list--pick">' + PORTS.map((p) => '<li><button type="button" data-place="' + esc(p[0]) + '"><i class="sw sw--port"></i>' + esc(p[0]) + '</button></li>').join('') + HUBS.map((p) => '<li><button type="button" data-place="' + esc(p[0]) + '"><i class="sw sw--hub"></i>' + esc(p[0]) + ' <small>(extra charge)</small></button></li>').join('') + '</ul>' + '</aside>' +
+    '<ul class="st-list st-list--pick">' + PORTS.map((p) => '<li><button type="button" data-place="' + esc(p[0]) + '"><i class="sw sw--port"></i>' + esc(p[0]) + '</button></li>').join('') + HUBS.map((p) => '<li><button type="button" data-place="' + esc(p[0]) + '"><i class="sw sw--hub"></i>' + esc(p[0]) + ' <small>(extra charge)</small></button></li>').join('') + '</ul>' + '<p class="st-hint">Pick a country or a port to see its routes. Drag the map to turn it.</p></aside>' +
     '<div class="st-stage"><div class="fl-gl"></div><div class="fl-labels" aria-hidden="true"></div>' +
     '<div class="st-topright"><div class="fl-seg" role="group" aria-label="Camera"><button type="button" data-cam="overview" aria-pressed="true">Overview</button><button type="button" data-cam="follow" aria-pressed="false">Follow a truck</button></div><button type="button" class="st-gear" aria-expanded="true" aria-controls="st-settings">Settings</button></div>' +
     '<div class="fl-glass st-read"><div class="fl-readout" aria-live="polite"></div></div>' +
@@ -101,8 +126,11 @@ function ui() {
 const slider = (s) => '<label class="st-slider"><span>' + s[1] + '<output data-out="' + s[0] + '"></output></span><input type="range" data-key="' + s[0] + '" min="' + s[2] + '" max="' + s[3] + '" step="' + s[4] + '"></label>';
 
 async function build(root) {
+  const tune = root.hasAttribute('data-settings'); /* the playground: settings panel, remembered in this browser */
   root.innerHTML = ui();
-  const S = load();
+  canSave = tune;
+  const S = tune ? load() : Object.assign({}, DEFAULTS);
+  root.querySelector('.st-frame').classList.toggle('st-frame--fixed', !tune);
   const host = $('.fl-gl', root), labels = $('.fl-labels', root), stageEl = $('.st-stage', root), read = $('.fl-readout', root), frame = $('.st-frame', root), note = $('.st-note', root);
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { host.innerHTML = '<p class="dv-error">3D needs WebGL, which this browser has switched off.</p>'; return; }
@@ -273,7 +301,7 @@ async function build(root) {
   const cam = { az: -0.3, dist: 27, baseDist: 27, target: HOMEVIEW.clone(), goal: HOMEVIEW.clone(), goalDist: 27, userAz: 0, follow: null, since: 0 };
   let focus = null, hover = null, drag = null, clock = 0, loop = null, W = 1, Hh = 1;
   const kick = () => { if (loop) loop.kick(); };
-  const size = () => { W = host.clientWidth; Hh = host.clientHeight; if (!W || !Hh) return; renderer.setSize(W, Hh, false); composer.setSize(W, Hh); camera.aspect = W / Hh; camera.updateProjectionMatrix(); cam.baseDist = clamp(27 * (1.55 / Math.max(0.55, W / Hh)), 23, 50); kick(); };
+  const size = () => { W = host.clientWidth; Hh = host.clientHeight; if (!W || !Hh) return; renderer.setSize(W, Hh, false); composer.setSize(W, Hh); camera.aspect = W / Hh; camera.updateProjectionMatrix(); cam.baseDist = clamp(27 * (1.55 / Math.max(0.55, W / Hh)), 23, W < 520 ? 36 : 50); /* on a phone stay close to the delivery area and let the far countries run off the sides */ kick(); };
   const dom = renderer.domElement, ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const countryAt = (e) => { const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects(Object.values(slabs), true).find((h) => h.object.userData.country); return hit ? hit.object.userData.country.userData.name : null; };
   dom.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, az: cam.userAz, tilt: S.tilt, moved: false }; dom.setPointerCapture(e.pointerId); stageEl.classList.add('is-dragging'); });
@@ -398,5 +426,8 @@ async function build(root) {
   new ResizeObserver(size).observe(host); size();
 }
 
-const el = document.querySelector('[data-studio]');
-if (el) build(el).catch((err) => { el.innerHTML = '<p class="dv-error">The map could not load: ' + esc(err.message) + '</p>'; console.error(err); });
+export function mount(el) {
+  if (!el || el.dataset.mapReady) return; el.dataset.mapReady = '1';
+  build(el).catch((err) => { el.innerHTML = '<p class="dv-error">The map could not load: ' + esc(err.message) + '</p>'; console.error(err); });
+}
+document.querySelectorAll('[data-delivery-map][data-settings]').forEach(mount);

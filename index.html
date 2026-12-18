@@ -9,7 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/hero-poster.jpg">
-  <link rel="stylesheet" href="css/styles.css?v=15">
+  <link rel="stylesheet" href="css/styles.css?v=16">
+  <link rel="stylesheet" href="css/delivery-map.css?v=1">
+  <script type="importmap">{ "imports": { "three": "./map/vendor/three.module.min.js" } }</script>
 </head>
 <body>
   <a class="skip-link" href="#search">Skip to search</a>
@@ -160,6 +162,16 @@
       </ol>
     </section>
 
+    <section class="delivery" id="delivery" aria-label="Delivery and pickup options">
+      <div class="delivery__inner" id="delivery-map" data-delivery-map>
+        <div class="delivery__fallback">
+          <h2>Delivery &amp; pickup options</h2>
+          <p><strong>Home delivery to your doorstep</strong> is available in Poland, Austria, Belgium, the Czech Republic, Denmark, Germany, Luxemburg, the Netherlands and Slovakia.</p>
+          <p><strong>The rest of the EU:</strong> in-person pickup from Rotterdam (NL), Bremerhaven (DE), Gdynia (PL), Klaipeda (LT), or from Poznań and Katowice (PL) for an extra charge.</p>
+        </div>
+      </div>
+    </section>
+
     <dialog class="viewer" id="viewer" aria-label="Photo viewer">
       <button type="button" class="viewer__close" data-close aria-label="Close photo viewer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="button" class="viewer__nav viewer__nav--prev" data-step="-1" aria-label="Previous photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -169,10 +181,114 @@
   </main>
 
   <footer class="site-footer">
-    <p>BidCars home page prototype. Lot data on this page is sample content.</p>
+    <div class="footer-cta">
+      <div>
+        <h2>Ready to bring your car home?</h2>
+        <p>Bid on Copart and IAAI lots today. We take care of shipping, customs and delivery.</p>
+      </div>
+      <div class="footer-cta__actions">
+        <a class="btn btn--primary" href="#search">Start bidding</a>
+        <a class="btn btn--ghost" href="#">Transport calculator</a>
+      </div>
+    </div>
+
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="logo" href="/" aria-label="BidCars home"><img src="assets/logo.svg" alt="BidCars" width="150" height="34" loading="lazy"></a>
+        <p class="footer-brand__lead">Buying and shipping American automobiles, with home delivery across Europe.</p>
+        <dl class="footer-facts">
+          <div><dt>Office</dt><dd>Wilczak 20B/40, 61-623 Poznań, Poland</dd></div>
+          <div><dt>Tax no.</dt><dd>499-06-50-123</dd></div>
+          <div><dt>Support hours</dt><dd>Monday - Friday, 10:00-22:00 CET</dd></div>
+        </dl>
+        <ul class="footer-social" aria-label="Follow us">
+          <li><a href="#">Facebook</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">LinkedIn</a></li>
+        </ul>
+      </div>
+      <div class="footer-cols">
+        <nav class="footer-col" aria-label="Company">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">For press</a></li>
+            <li><a href="#">Contact Us</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Support">
+          <h3>Support</h3>
+          <ul>
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">Before purchase</a></li>
+            <li><a href="#">After purchase</a></li>
+            <li><a href="#">Delivery times</a></li>
+            <li><a href="#">Sale documents</a></li>
+            <li><a href="#">Transport calculator</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Auctions">
+          <h3>Auctions</h3>
+          <ul>
+            <li><a href="#">All auctions</a></li>
+            <li class="is-sub"><a href="#">Opened</a></li>
+            <li class="is-sub"><a href="#">Live</a></li>
+            <li class="is-sub"><a href="#">Finished today</a></li>
+            <li class="is-sub"><a href="#">Fast Buy</a></li>
+            <li><a href="#">Archived</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Popular searches">
+          <h3>Popular searches</h3>
+          <ul>
+            <li><a href="#">IAAI</a></li>
+            <li><a href="#">Copart</a></li>
+            <li><a href="#">Bidfax</a></li>
+            <li><a href="#">Bidcar</a></li>
+            <li><a href="#">Import USA</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Account">
+          <h3>Account</h3>
+          <ul>
+            <li><a href="#">Login</a></li>
+            <li><a href="#">Registration</a></li>
+            <li><a href="#">Password recovery</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <ul class="footer-legal">
+        <li><a href="#">Terms</a></li>
+        <li><a href="#">Privacy and Cookies</a></li>
+      </ul>
+      <p class="footer-copy">&copy; 2026 BidCars. All rights reserved.</p>
+      <div class="footer-prefs">
+        <button type="button" class="footer-pref" id="footer-tz" aria-label="Time zone">Time zone <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button type="button" class="footer-pref" aria-label="Language: English">
+          <svg aria-hidden="true" class="flag" width="18" height="18" viewBox="0 0 20 20"><rect width="20" height="20" fill="#1F3F8F"/><path d="M0 0l20 20M20 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l20 20M20 0L0 20" stroke="#D22F3A" stroke-width="1.5"/><path d="M10 0v20M0 10h20" stroke="#fff" stroke-width="6"/><path d="M10 0v20M0 10h20" stroke="#D22F3A" stroke-width="3.5"/></svg>
+          English <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <a class="footer-top" href="#" aria-label="Back to top"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+      </div>
+    </div>
   </footer>
 
   <script src="js/data.js?v=15" defer></script>
-  <script src="js/app.js?v=15" defer></script>
+  <script src="js/app.js?v=16" defer></script>
+  <script type="module">
+    /* The 3D delivery map is heavy, so it is only downloaded when the visitor scrolls near it. */
+    const el = document.getElementById('delivery-map');
+    if (el && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        import('./map/delivery-map.js?v=1').then((m) => m.mount(el)).catch((err) => console.error(err));
+      }, { rootMargin: '700px 0px' });
+      io.observe(el);
+    }
+  </script>
 </body>
 </html>

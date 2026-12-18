@@ -2,8 +2,8 @@
    Units: one truck is about 1.35 long before scaling; nose towards +z, wheels on y = 0.
    A truck is two bodies, tractor and trailer, so the trailer can swing behind in bends. */
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from './vendor/jsm/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from './vendor/jsm/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from '../map/vendor/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from '../map/vendor/jsm/utils/BufferGeometryUtils.js';
 
 const PAINTS = [0xE9EDF2, 0x20262E, 0xA8141C, 0x1D4E9E, 0x7A8794, 0xC9A227, 0x0F6B4F, 0xF4F5F7];
 

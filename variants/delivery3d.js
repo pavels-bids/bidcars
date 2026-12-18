@@ -1,5 +1,5 @@
 /* Delivery map previews, versions 5-6 (3D, three.js). Preview only: not loaded by the home page. */
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from '../map/vendor/three.module.min.js';
 import { HOME, PORTS, HUBS, ROTTERDAM, DEST, zoneOf, label, loadEurope, animate, esc, clamp, infoPanel } from './delivery-common.js';
 
 const $ = (s, r) => (r || document).querySelector(s);

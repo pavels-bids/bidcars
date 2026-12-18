@@ -569,6 +569,17 @@
      Logistics gallery and photo viewer
      ===================================================================== */
   var strip = $('#gallery-strip'), viewer = $('#viewer');
+  /* footer: show the visitor's own time zone, e.g. "(UTC+01:00) Europe/Warsaw" */
+  var tzBtn = document.getElementById('footer-tz');
+  if (tzBtn) {
+    try {
+      var off = -new Date().getTimezoneOffset(), sign = off < 0 ? '-' : '+', abs = Math.abs(off);
+      var zone = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').replace(/_/g, ' ');
+      var text = '(UTC' + sign + ('0' + Math.floor(abs / 60)).slice(-2) + ':' + ('0' + (abs % 60)).slice(-2) + ')' + (zone ? ' ' + zone : '');
+      tzBtn.firstChild.nodeValue = text + ' '; tzBtn.setAttribute('aria-label', 'Time zone: ' + text);
+    } catch (e) { /* keep the generic label */ }
+  }
+
   if (strip && viewer && DATA.GALLERY) initGallery();
 
   function initGallery() {

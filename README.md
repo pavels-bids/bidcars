@@ -48,3 +48,9 @@ document.getElementById('search').addEventListener('bidcars:search', function (e
 
 - The hero video autoplays muted and loops; it stays paused for visitors who prefer reduced motion.
 - Fonts (Plus Jakarta Sans) load from Google Fonts.
+
+## Delivery map and footer
+
+- `map/delivery-map.js` is the 3D delivery map (three.js, vendored in `map/vendor/`, map outlines in `map/data/europe.json`). The home page downloads it only when the visitor scrolls near the section; styles are in `css/delivery-map.css`.
+- `variants/delivery-studio.html` loads the same module with a settings panel. Defaults for the home page are the `GROUPS`, `TOGGLES` and `DEFAULTS` values at the top of `map/delivery-map.js`.
+- Footer links are placeholders (`#`) until the real URLs are wired in.

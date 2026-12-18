@@ -1,10 +1,10 @@
 /* 3D delivery map, second round: six layouts built on the night version. Preview only. */
 import * as THREE from 'three';
-import { EffectComposer } from './vendor/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from './vendor/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from './vendor/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from './vendor/jsm/postprocessing/OutputPass.js';
-import { RoomEnvironment } from './vendor/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from '../map/vendor/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from '../map/vendor/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from '../map/vendor/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from '../map/vendor/jsm/postprocessing/OutputPass.js';
+import { RoomEnvironment } from '../map/vendor/jsm/environments/RoomEnvironment.js';
 import { HOME, PORTS, HUBS, DEST, zoneOf, label, loadEurope, animate, esc, clamp } from './delivery-common.js';
 import { truckMaterials, buildTruck } from './fleet-truck.js';
 
