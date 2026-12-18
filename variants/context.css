@@ -1,0 +1,58 @@
+/* Preview only: placement options for the Popular makes section inside the real home page. */
+.ctx-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 28px; background: #1B2430; box-shadow: 0 12px 36px rgba(0, 0, 0, .35); font-family: var(--font-ui); max-width: calc(100vw - 24px); overflow-x: auto; }
+.ctx-bar span { padding: 0 10px 0 12px; color: #9FB0C3; font-size: 13px; white-space: nowrap; }
+.ctx-bar button { height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: transparent; color: #fff; font-size: 14px; white-space: nowrap; }
+.ctx-bar button:hover { background: rgba(255, 255, 255, .1); }
+.ctx-bar button[aria-pressed="true"] { background: #fff; color: #1B2430; }
+
+.makes.ctx { width: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.ctx__wrap { width: var(--wrap); margin: 0 auto; }
+.ctx a { text-decoration: none; color: inherit; }
+.ctx ul { list-style: none; margin: 0; padding: 0; }
+.ctx .mk-head h2 { font-size: 26px; }
+
+/* 1: full-width white band between the grey lot area and the dark logistics band */
+.ctx--band { margin-top: 72px !important; padding: 72px 0 80px !important; background: #fff !important; border-top: 1px solid var(--line) !important; }
+.ctx--band + .logistics { margin-top: 0; }
+.ctx--band .mkc-tile { background: var(--page); box-shadow: none; }
+.ctx--band .mkc-rest a:hover { background: var(--page); }
+
+/* 2: slim strip directly under the hero, before the lots: makes as a way into the catalog */
+.ctx--top { padding: 22px 0 !important; background: #fff !important; border-bottom: 1px solid var(--line) !important; }
+.ctx--top .ctx__wrap { display: flex; align-items: center; gap: 20px; }
+.ctx--top h2 { flex: none; margin: 0; font-size: 17px; font-weight: 900; color: var(--ink); }
+.ctx--top .mk-tabs { flex: none; }
+.ctx--top .mkb-chips { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); padding-right: 48px; }
+.ctx--top .mkb-chips::-webkit-scrollbar { display: none; }
+.ctx--top .mkb-chip { height: 44px; white-space: nowrap; background: var(--page); border-color: transparent; }
+.ctx--top .mkb-chip .mk-logo { width: 30px; height: 30px; background: #fff; }
+.ctx--top .mk-all { flex: none; margin-left: 0; }
+
+/* 3: makes become the opening of the dark band, joined to logistics */
+.ctx--dark { margin-top: 80px !important; padding: 80px 0 0 !important; background: rgb(var(--night)) !important; color: #fff; font-family: var(--font-display); }
+.ctx--dark + .logistics { margin-top: 0; }
+.ctx--dark .ctx__wrap { padding-bottom: 72px; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+.ctx--dark .mk-head h2 { color: #fff; font-size: 36px; font-weight: 800; letter-spacing: -.02em; }
+.ctx--dark .mk-tabs--pill { background: rgba(255, 255, 255, .08); }
+.ctx--dark .mk-tabs button { color: rgba(255, 255, 255, .7); }
+.ctx--dark .mk-tabs--pill button[aria-pressed="true"] { background: #fff; color: #1B2430; box-shadow: none; }
+.ctx--dark .mk-tabs button[aria-pressed="true"] small { color: var(--muted); }
+.ctx--dark .mk-all { color: #8CCBFB !important; }
+.ctx--dark .mka-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 12px; }
+.ctx--dark .mka-tile { background: rgba(255, 255, 255, .05); box-shadow: none; }
+.ctx--dark .mka-tile:hover { background: rgba(255, 255, 255, .1); box-shadow: 0 0 0 1.5px #6FC0FA; }
+.ctx--dark .mka-tile .mk-logo { width: 56px; height: 48px; }
+.ctx--dark .mk-logo img, .ctx--dark a:hover .mk-logo img { filter: brightness(0) invert(1); opacity: .9; }
+.ctx--dark b { color: #fff; }
+.ctx--dark small { color: rgba(255, 255, 255, .6); }
+
+@media (max-width: 1100px) {
+  .ctx--top .ctx__wrap { flex-wrap: wrap; }
+  .ctx--top .mkb-chips { flex-basis: 100%; }
+  .ctx--dark .mka-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ctx--dark .mka-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ctx--dark .mk-head h2 { font-size: 28px; }
+  .ctx-bar span { display: none; }
+}
