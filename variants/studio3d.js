@@ -52,14 +52,14 @@ const ROUTES = [
    THEMES: all light. css values colour the legend and the labels.
    ===================================================================== */
 const THEMES = [
-  { id: 'mint', name: 'Mint & sky', bg: 0xEDF1F6, sea: 0xE4EAF2, home: 0xA6E8CA, eu: 0xB4D2F6, other: 0xD9DFE7, edgeHome: 0x00A868, edgeEu: 0x2F8CFF, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,214,134,.85)', glowEu: 'rgba(58,140,255,.42)', road: 0x00935C, core: 0x00C781, port: 0x1C6FD1, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#1F4E8C' },
-  { id: 'arctic', name: 'Arctic', bg: 0xF1F5F9, sea: 0xE8EEF5, home: 0x9FE3E0, eu: 0xC7D7F2, other: 0xE3E8EF, edgeHome: 0x00A5A8, edgeEu: 0x5B7FD6, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,196,200,.8)', glowEu: 'rgba(91,127,214,.36)', road: 0x008C90, core: 0x00C2C7, port: 0x3558C8, hub: 0xF08A3C, sun: 0xF4F8FF, text: '#065B5E', textEu: '#2E4A94' },
-  { id: 'brand', name: 'BidCars blue', bg: 0xEEF3F9, sea: 0xE2EAF4, home: 0x9CCDF8, eu: 0xD3DCE8, other: 0xE8ECF1, edgeHome: 0x1F86DB, edgeEu: 0x8FA2BA, edgeOther: 0xFFFFFF, glowHome: 'rgba(36,154,243,.85)', glowEu: 'rgba(120,140,170,.3)', road: 0x1668B5, core: 0x249AF3, port: 0x10243C, hub: 0xF0A02C, sun: 0xFFFFFF, text: '#0F4C86', textEu: '#4A5A70' },
-  { id: 'sand', name: 'Warm sand', bg: 0xF4F1EC, sea: 0xEEF2F6, home: 0xA4E6C6, eu: 0xA9CBF6, other: 0xE9DCC8, edgeHome: 0x00A868, edgeEu: 0x2F8CFF, edgeOther: 0xFFF7EA, glowHome: 'rgba(0,205,125,.75)', glowEu: 'rgba(58,140,255,.4)', road: 0x00935C, core: 0x00C781, port: 0x1C6FD1, hub: 0xD9822B, sun: 0xFFE1BF, text: '#075C3B', textEu: '#1F4E8C' },
-  { id: 'lavender', name: 'Lavender', bg: 0xF3F1F8, sea: 0xEAE8F3, home: 0xAEEBCD, eu: 0xCFC4F2, other: 0xE2DFEA, edgeHome: 0x00A868, edgeEu: 0x7C5CD6, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,210,130,.8)', glowEu: 'rgba(124,92,214,.4)', road: 0x00935C, core: 0x00C781, port: 0x5B3FC4, hub: 0xE7862B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#4B36A0' },
-  { id: 'mono', name: 'Mono + green', bg: 0xF4F5F7, sea: 0xECEEF1, home: 0x8FE3BC, eu: 0xD5DAE1, other: 0xE8EAEE, edgeHome: 0x00A868, edgeEu: 0x8E99A8, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,214,134,.9)', glowEu: 'rgba(120,130,145,.25)', road: 0x00935C, core: 0x00C781, port: 0x1B2430, hub: 0x1B2430, sun: 0xFFFFFF, text: '#075C3B', textEu: '#4A5563' },
-  { id: 'coral', name: 'Coral & teal', bg: 0xF6F2EF, sea: 0xEDEAE8, home: 0x9BE0D2, eu: 0xF7C9B8, other: 0xE6E1DC, edgeHome: 0x0E9C8A, edgeEu: 0xE5673F, edgeOther: 0xFFFFFF, glowHome: 'rgba(14,180,160,.8)', glowEu: 'rgba(229,103,63,.36)', road: 0x0B8777, core: 0x14BFA8, port: 0xC8481F, hub: 0x7A4BD0, sun: 0xFFF4E8, text: '#07594F', textEu: '#9A3A18' },
-  { id: 'glow', name: 'Daylight glow', bg: 0xD9E3EE, sea: 0xCFDBE8, home: 0x86D9B2, eu: 0x97BFEE, other: 0xC4CEDA, edgeHome: 0x8CFFD0, edgeEu: 0xA8D4FF, edgeOther: 0xE9EEF4, hdr: true, glowHome: 'rgba(0,224,140,.9)', glowEu: 'rgba(70,150,255,.5)', road: 0x00A86B, core: 0xC4FFE6, port: 0x1C6FD1, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#064E33', textEu: '#1A4279' }
+  { id: 'mint', name: 'Mint & sky', bg: 0xEDF1F6, sea: 0xC6DCF1, home: 0xA6E8CA, eu: 0xA9BEF7, other: 0xE6E9EE, edgeHome: 0x00A868, edgeEu: 0x3F6FF0, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,214,134,.85)', glowEu: 'rgba(58,140,255,.42)', road: 0x00935C, core: 0x00C781, port: 0x1C6FD1, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#1F4E8C' },
+  { id: 'arctic', name: 'Arctic', bg: 0xF1F5F9, sea: 0xCFE0F0, home: 0x9FE3E0, eu: 0xC7D7F2, other: 0xE3E8EF, edgeHome: 0x00A5A8, edgeEu: 0x5B7FD6, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,196,200,.8)', glowEu: 'rgba(91,127,214,.36)', road: 0x008C90, core: 0x00C2C7, port: 0x3558C8, hub: 0xF08A3C, sun: 0xF4F8FF, text: '#065B5E', textEu: '#2E4A94' },
+  { id: 'brand', name: 'BidCars blue', bg: 0xEEF3F9, sea: 0xDDE6EF, home: 0x9CCDF8, eu: 0xD3DCE8, other: 0xE8ECF1, edgeHome: 0x1F86DB, edgeEu: 0x8FA2BA, edgeOther: 0xFFFFFF, glowHome: 'rgba(36,154,243,.85)', glowEu: 'rgba(120,140,170,.3)', road: 0x1668B5, core: 0x249AF3, port: 0x10243C, hub: 0xF0A02C, sun: 0xFFFFFF, text: '#0F4C86', textEu: '#4A5A70' },
+  { id: 'sand', name: 'Warm sand', bg: 0xF4F1EC, sea: 0xC9DDEE, home: 0xA4E6C6, eu: 0xA9CBF6, other: 0xE9DCC8, edgeHome: 0x00A868, edgeEu: 0x2F8CFF, edgeOther: 0xFFF7EA, glowHome: 'rgba(0,205,125,.75)', glowEu: 'rgba(58,140,255,.4)', road: 0x00935C, core: 0x00C781, port: 0x1C6FD1, hub: 0xD9822B, sun: 0xFFE1BF, text: '#075C3B', textEu: '#1F4E8C' },
+  { id: 'lavender', name: 'Lavender', bg: 0xF3F1F8, sea: 0xCFDCF1, home: 0xAEEBCD, eu: 0xCFC4F2, other: 0xE2DFEA, edgeHome: 0x00A868, edgeEu: 0x7C5CD6, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,210,130,.8)', glowEu: 'rgba(124,92,214,.4)', road: 0x00935C, core: 0x00C781, port: 0x5B3FC4, hub: 0xE7862B, sun: 0xFFFFFF, text: '#075C3B', textEu: '#4B36A0' },
+  { id: 'mono', name: 'Mono + green', bg: 0xF4F5F7, sea: 0xD6DEE7, home: 0x8FE3BC, eu: 0xD5DAE1, other: 0xE8EAEE, edgeHome: 0x00A868, edgeEu: 0x8E99A8, edgeOther: 0xFFFFFF, glowHome: 'rgba(0,214,134,.9)', glowEu: 'rgba(120,130,145,.25)', road: 0x00935C, core: 0x00C781, port: 0x1B2430, hub: 0x1B2430, sun: 0xFFFFFF, text: '#075C3B', textEu: '#4A5563' },
+  { id: 'coral', name: 'Coral & teal', bg: 0xF6F2EF, sea: 0xCBE0EA, home: 0x9BE0D2, eu: 0xF7C9B8, other: 0xE6E1DC, edgeHome: 0x0E9C8A, edgeEu: 0xE5673F, edgeOther: 0xFFFFFF, glowHome: 'rgba(14,180,160,.8)', glowEu: 'rgba(229,103,63,.36)', road: 0x0B8777, core: 0x14BFA8, port: 0xC8481F, hub: 0x7A4BD0, sun: 0xFFF4E8, text: '#07594F', textEu: '#9A3A18' },
+  { id: 'glow', name: 'Daylight glow', bg: 0xD9E3EE, sea: 0xB9D0E6, home: 0x86D9B2, eu: 0x97BFEE, other: 0xC4CEDA, edgeHome: 0x8CFFD0, edgeEu: 0xA8D4FF, edgeOther: 0xE9EEF4, hdr: true, glowHome: 'rgba(0,224,140,.9)', glowEu: 'rgba(70,150,255,.5)', road: 0x00A86B, core: 0xC4FFE6, port: 0x1C6FD1, hub: 0xE79A2B, sun: 0xFFFFFF, text: '#064E33', textEu: '#1A4279' }
 ];
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
@@ -108,7 +108,11 @@ async function build(root) {
   const hemi = new THREE.HemisphereLight(0xFFFFFF, 0xC9D6E4, 1.15); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xFFFFFF, 2.7); sun.position.set(-10, 18, 9); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -14, right: 16, top: 12, bottom: -11, near: 1, far: 70 }); sun.target.position.set(2, 0, -1.5); scene.add(sun, sun.target);
-  const seaMat = new THREE.MeshStandardMaterial({ roughness: 0.92 }), sea = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), seaMat); sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; scene.add(sea);
+  /* faint wave lines, so open water reads as water and not as empty background */
+  const wc = document.createElement('canvas'); wc.width = wc.height = 256; { const x = wc.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256); x.strokeStyle = 'rgba(70,110,160,.16)'; x.lineWidth = 1.6; x.lineCap = 'round';
+    for (let row = 0; row < 8; row++) for (let i = 0; i < 4; i++) { const ox = i * 64 + (row % 2 ? 32 : 0), oy = row * 32 + 14; x.beginPath(); x.moveTo(ox + 6, oy); x.quadraticCurveTo(ox + 16, oy - 7, ox + 26, oy); x.quadraticCurveTo(ox + 36, oy + 7, ox + 46, oy); x.stroke(); } }
+  const waveTex = new THREE.CanvasTexture(wc); waveTex.wrapS = waveTex.wrapT = THREE.RepeatWrapping; waveTex.repeat.set(90, 90); waveTex.colorSpace = THREE.SRGBColorSpace; waveTex.anisotropy = 8;
+  const seaMat = new THREE.MeshStandardMaterial({ roughness: 0.92, map: waveTex }), sea = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), seaMat); sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; scene.add(sea);
 
   /* ---- countries ---- */
   const HT = { home: 0.3, eu: 0.15, other: 0.07 };
@@ -119,8 +123,10 @@ async function build(root) {
   raw.forEach((ct) => {
     const zone = zoneOf(ct.name), h = HT[zone], mat = zoneMat[zone].clone();
     const group = new THREE.Group(); group.userData = { name: ct.name, zone, mat };
-    ct.polys.forEach((ring) => {
-      if (ring.every((p) => p[1] >= 71)) return;
+    ct.polys.forEach((ring0) => {
+      /* the map data stops at 74°N and 60°E; islands and capes cut by that edge collapse into long slivers, so drop them */
+      if (ring0.every((p) => p[1] >= 70)) return;
+      const ring = ring0.some((p) => p[1] >= 73.9) ? ring0.filter((p) => p[1] < 71.5) : ring0; if (ring.length < 4) return;
       let a = 1e9, b = -1e9, c = 1e9, d = -1e9; ring.forEach((p) => { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); }); lookup.push({ ring, box: [a, b, c, d], zone });
       const geo = new THREE.ExtrudeGeometry(new THREE.Shape(ring.map((p) => new THREE.Vector2(X(p[0]), p[1] - 50))), { depth: h, bevelEnabled: false }); geo.rotateX(-Math.PI / 2);
       const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; mesh.castShadow = zone !== 'other'; mesh.userData.country = group; group.add(mesh);
@@ -135,7 +141,10 @@ async function build(root) {
   const gc = document.createElement('canvas'); gc.width = GW; gc.height = GH; const g2 = gc.getContext('2d'), glowTex = new THREE.CanvasTexture(gc); glowTex.colorSpace = THREE.SRGBColorSpace;
   const glowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false }), glow = new THREE.Mesh(new THREE.PlaneGeometry(gx1 - gx0, gz1 - gz0), glowMat);
   glow.rotation.x = -Math.PI / 2; glow.position.set((gx0 + gx1) / 2, 0.008, (gz0 + gz1) / 2); scene.add(glow);
-  const paintGlow = (T) => { g2.clearRect(0, 0, GW, GH); lookup.forEach((q) => { if (q.zone === 'other') return; const col = q.zone === 'home' ? T.glowHome : T.glowEu; g2.shadowColor = col; g2.shadowBlur = q.zone === 'home' ? 34 : 22; g2.fillStyle = col; g2.beginPath(); q.ring.forEach((p, i) => g2[i ? 'lineTo' : 'moveTo']((X(p[0]) - gx0) / (gx1 - gx0) * GW, (Z(p[1]) - gz0) / (gz1 - gz0) * GH)); g2.closePath(); g2.fill(); }); glowTex.needsUpdate = true; };
+  const paintGlow = (T) => { g2.clearRect(0, 0, GW, GH);
+    /* a pale band of shallow water along every coast */
+    lookup.forEach((q) => { g2.shadowColor = 'rgba(255,255,255,.95)'; g2.shadowBlur = 9; g2.fillStyle = 'rgba(255,255,255,.9)'; g2.beginPath(); q.ring.forEach((p, i) => g2[i ? 'lineTo' : 'moveTo']((X(p[0]) - gx0) / (gx1 - gx0) * GW, (Z(p[1]) - gz0) / (gz1 - gz0) * GH)); g2.closePath(); g2.fill(); });
+    lookup.forEach((q) => { if (q.zone === 'other') return; const col = q.zone === 'home' ? T.glowHome : T.glowEu; g2.shadowColor = col; g2.shadowBlur = q.zone === 'home' ? 34 : 22; g2.fillStyle = col; g2.beginPath(); q.ring.forEach((p, i) => g2[i ? 'lineTo' : 'moveTo']((X(p[0]) - gx0) / (gx1 - gx0) * GW, (Z(p[1]) - gz0) / (gz1 - gz0) * GH)); g2.closePath(); g2.fill(); }); glowTex.needsUpdate = true; };
 
   /* ---- roads ---- */
   const flowC = document.createElement('canvas'); flowC.width = 256; flowC.height = 8; { const x = flowC.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(255,255,255,0)'); g.addColorStop(0.92, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 8); }
@@ -163,6 +172,10 @@ async function build(root) {
   /* ---- fleet ---- */
   const matCache = {};
   const mats = (look) => matCache[look] || (matCache[look] = (() => { const m = truckMaterials(look); Object.values(m).flat().forEach((x) => { if (x && x.isMeshStandardMaterial) { x.envMap = envTex; x.envMapIntensity = (x.envMapIntensity || 1) * 0.55; } }); return m; })());
+  /* soft contact shadow under each truck: a blurred dark patch that travels with it, nudged away from the sun */
+  const sc = document.createElement('canvas'); sc.width = 64; sc.height = 128; { const x = sc.getContext('2d'); x.filter = 'blur(9px)'; x.fillStyle = '#000'; x.beginPath(); x.roundRect(17, 22, 30, 84, 12); x.fill(); if (!x.filter || x.filter === 'none') { const g = x.createRadialGradient(32, 64, 4, 32, 64, 46); g.addColorStop(0, 'rgba(0,0,0,.8)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.clearRect(0, 0, 64, 128); x.fillStyle = g; x.fillRect(0, 0, 64, 128); } }
+  const blobMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, opacity: 0.6, color: 0x0C1A26 });
+  const blob = (w, l, z) => { const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, blobMat); m.position.set(0.05, 0.012, z); m.renderOrder = 2; return m; };
   let fleet = [];
   function buildFleet() {
     fleet.forEach((k) => { scene.remove(k.tractor, k.trailer); [k.tractor, k.trailer].forEach((g) => g.traverse((o) => { if (o.geometry) o.geometry.dispose(); })); });
@@ -172,6 +185,7 @@ async function build(root) {
       const out = Math.max(1, Math.round(r.len / 5.5 * r.w * S.traffic)), back = S.returns ? Math.max(1, Math.round(out * 0.6)) : 0, gap = 2.2, span = r.len + gap;
       for (let i = 0; i < out + back; i++) {
         const outbound = i < out, look = looks[(ri + i) % looks.length], m = buildTruck(mats(look), look, { loaded: outbound, seed: ri * 3 + i });
+        m.tractor.add(blob(0.95, 0.9, 0.26)); m.trailer.add(blob(1.0, 1.75, -0.44));
         scene.add(m.tractor, m.trailer);
         const k = Object.assign(m, { route: r, dir: outbound ? 1 : -1, off: (outbound ? i / out : (i - out) / back) * span + (outbound ? 0 : span * 0.37) + ri * 1.7, span, s: 0, pos: new THREE.Vector3(), bob: Math.random() * 6, dist: Math.random() * 40 });
         r.trucks.push(k); fleet.push(k);
@@ -199,7 +213,7 @@ async function build(root) {
     const k = T.hdr ? 1.9 : 1;
     scene.background.setHex(T.bg); scene.fog.color.setHex(T.bg); seaMat.color.setHex(T.sea); sun.color.setHex(T.sun);
     Object.values(slabs).forEach((g) => { g.userData.base = new THREE.Color(T[g.userData.zone]); });
-    edgeMat.home.color.setHex(T.edgeHome).multiplyScalar(k); edgeMat.eu.color.setHex(T.edgeEu).multiplyScalar(T.hdr ? 1.55 : 1); edgeMat.other.color.setHex(T.edgeOther);
+    edgeMat.home.color.setHex(T.edgeHome).multiplyScalar(k); edgeMat.eu.color.setHex(T.edgeEu).multiplyScalar(T.hdr ? 1.55 : 1); edgeMat.other.color.setHex(T.other).offsetHSL(0, 0.04, -0.24); edgeMat.other.opacity = 1; /* neighbours get a clearly darker outline */
     routes.forEach((r) => { r.bed.material.color.setHex(T.road); r.core.material.color.setHex(T.core).multiplyScalar(T.hdr ? 2.2 : 1.12); });
     Object.values(ends).forEach((e) => e.mesh.material.color.setHex(T.core).multiplyScalar(T.hdr ? 2.2 : 1.12));
     portMat.color.setHex(T.port); portMat.emissive.setHex(T.port); portMat.emissiveIntensity = 0.25; hubMat.color.setHex(T.hub); hubMat.emissive.setHex(T.hub); hubMat.emissiveIntensity = 0.25;
@@ -214,6 +228,7 @@ async function build(root) {
     glowMat.opacity = Math.min(1, S.halo); glow.visible = S.halo > 0.01;
     sun.intensity = 2.7 * (0.55 + 0.45 * Math.min(1, S.shadow)); hemi.intensity = 1.15 + 0.5 * (1 - Math.min(1, S.shadow)); sun.castShadow = S.shadow > 0.02; sun.shadow.intensity = Math.min(1, S.shadow);
     routes.forEach((r) => { r.fl.visible = S.flow && !r.dim; });
+    blobMat.opacity = Math.min(0.85, 0.42 * S.shadow);
     labels.classList.toggle('no-c', !S.labelsC); labels.classList.toggle('no-p', !S.labelsP);
   }
   function applyHeight() {
