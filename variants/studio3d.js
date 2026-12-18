@@ -65,13 +65,13 @@ const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
 /* settings the panel exposes: [key, label, min, max, step, default] */
 const SLIDERS = [
-  ['truck', 'Truck size', 0.15, 1, 0.01, 0.4], ['road', 'Road width', 0.3, 3, 0.05, 1], ['traffic', 'Number of trucks', 0.2, 2.5, 0.1, 1], ['speed', 'Truck speed', 0, 2.5, 0.05, 1],
-  ['height', 'Country height', 0.2, 3, 0.05, 1], ['glow', 'Glow', 0, 2, 0.05, 1], ['halo', 'Colour halo on water', 0, 1.5, 0.05, 1], ['shadow', 'Shadow strength', 0, 1.6, 0.05, 1],
-  ['zoom', 'Zoom', 0.5, 1.8, 0.02, 1], ['tilt', 'Camera tilt', 0.15, 1.3, 0.01, 0.84], ['spin', 'Camera sway', 0, 2, 0.05, 1]
+  ['truck', 'Truck size', 0.15, 1, 0.01, 0.42], ['road', 'Road width', 0.3, 3, 0.05, 1], ['traffic', 'Number of trucks', 0.2, 2.5, 0.1, 0.2], ['speed', 'Truck speed', 0, 2.5, 0.05, 0.25],
+  ['height', 'Country height', 0.2, 3, 0.05, 0.2], ['glow', 'Glow', 0, 2, 0.05, 0.9], ['halo', 'Colour halo on water', 0, 1.5, 0.05, 0.5], ['shadow', 'Shadow strength', 0, 1.6, 0.05, 1.6],
+  ['zoom', 'Zoom', 0.5, 1.8, 0.02, 1], ['tilt', 'Camera tilt', 0.15, 1.3, 0.01, 0.96], ['spin', 'Camera sway', 0, 2, 0.05, 1]
 ];
 const TOGGLES = [['labelsC', 'Country names', true], ['labelsP', 'Port and hub labels', true], ['flow', 'Light pulses on roads', true], ['returns', 'Empty trucks driving back', true]];
 const TRUCKS = [['boxBlue', 'Blue enclosed'], ['box', 'White enclosed'], ['carrier', 'Open carrier'], ['mixed', 'Mixed fleet']];
-const DEFAULTS = { theme: 'mint', truckLook: 'boxBlue' }; SLIDERS.forEach((s) => { DEFAULTS[s[0]] = s[5]; }); TOGGLES.forEach((t) => { DEFAULTS[t[0]] = t[2]; });
+const DEFAULTS = { theme: 'mint', truckLook: 'mixed' }; SLIDERS.forEach((s) => { DEFAULTS[s[0]] = s[5]; }); TOGGLES.forEach((t) => { DEFAULTS[t[0]] = t[2]; });
 const KEY = 'bidcars-map-studio';
 const load = () => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); } };
 const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: settings just don't persist */ } };
