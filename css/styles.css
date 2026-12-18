@@ -22,6 +22,7 @@
   --font-ui: Lato, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Plus Jakarta Sans", Lato, system-ui, sans-serif;
   --wrap: min(1570px, calc(100% - 64px));
+  --section-gap: 72px; /* one vertical rhythm: space above and below every section */
   --shadow-pop: 0 24px 60px rgba(20, 30, 45, .22), 0 2px 6px rgba(20, 30, 45, .08);
 }
 
@@ -63,7 +64,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .flag { border-radius: 50%; stroke: none; }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; z-index: 2; padding: 64px 0 44px; background: #161C25; color: #fff; text-align: center; font-family: var(--font-display); }
+.hero { position: relative; z-index: 2; padding: var(--section-gap) 0; background: #161C25; color: #fff; text-align: center; font-family: var(--font-display); }
 .hero__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero__shade { position: absolute; inset: 0; background: radial-gradient(ellipse 65% 80% at 50% 42%, rgba(var(--night), .88) 0%, rgba(var(--night), .72) 55%, rgba(var(--night), .5) 100%); }
 .hero__fade { position: absolute; left: 0; right: 0; bottom: 0; height: 240px; background: linear-gradient(180deg, rgba(var(--night), 0) 0%, rgba(var(--night), .72) 55%, rgba(var(--night), .94) 100%); }
@@ -213,8 +214,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .stars { width: 98px; height: 18px; background: repeat-x left center / 20px 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23F5B301'%3E%3Cpath d='M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z'/%3E%3C/svg%3E"); }
 
 /* ---------- Lot sections ---------- */
-.lot-sections { padding-bottom: 72px; font-family: var(--font-ui); }
-.lot-section { width: var(--wrap); margin: 64px auto 0; display: flex; flex-direction: column; gap: 20px; }
+.lot-sections { padding-bottom: var(--section-gap); font-family: var(--font-ui); }
+.lot-section { width: var(--wrap); margin: var(--section-gap) auto 0; display: flex; flex-direction: column; gap: 20px; }
 .lot-section__head { display: flex; align-items: center; gap: 16px; }
 .lot-section h2 { display: flex; align-items: center; gap: 10px; font-size: 26px; line-height: 1.2; font-weight: 900; color: var(--ink); letter-spacing: -.01em; }
 .count { height: 26px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 13px; background: #E6EAEF; color: var(--ink); font-size: 14px; font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -283,8 +284,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 /* ---------- Popular makes ----------
    A full-width white band: grey page (lots) above, dark logistics band below. */
-.makes { margin-top: 72px; padding: 72px 0 80px; background: var(--surface); border-top: 1px solid var(--line); }
-.makes + .logistics { margin-top: 0; }
+.makes { padding: var(--section-gap) 0; background: var(--surface); border-top: 1px solid var(--line); }
 .makes__inner { width: var(--wrap); margin: 0 auto; }
 .makes__head { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; }
 .makes h2 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 900; color: var(--ink); letter-spacing: -.01em; }
@@ -321,13 +321,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .makes__more { display: none; width: 100%; height: 48px; margin-top: 12px; border: 1.5px solid var(--line-2); border-radius: 24px; background: #fff; color: var(--accent-ink); font-size: 15px; }
 
 /* ---------- Logistics ---------- */
-.logistics { margin-top: 80px; padding: 80px 0 72px; background: rgb(var(--night)); color: #fff; font-family: var(--font-display); overflow: hidden; }
+.logistics { padding: var(--section-gap) 0; background: rgb(var(--night)); color: #fff; font-family: var(--font-display); overflow: hidden; }
 .logistics__head { width: var(--wrap); margin: 0 auto 36px; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
 .eyebrow { margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #6FC0FA; }
 .logistics h2 { margin: 0; max-width: 22ch; font-size: 36px; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; }
 .logistics__actions { flex: none; display: flex; flex-wrap: wrap; gap: 12px; }
-.logistics button.btn--ghost { background: transparent; font-family: inherit; }
-.logistics button.btn--ghost:hover { background: rgba(255, 255, 255, .14); }
 
 /* endless slideshow: two identical groups slide left by exactly one group's width */
 .slideshow { width: var(--wrap); margin: 0 auto; overflow: hidden; border-radius: 18px; -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
@@ -399,7 +397,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   .lot { flex-basis: calc((100% - 40px) / 3); }
 }
 @media (max-width: 760px) {
-  .logistics { margin-top: 56px; padding: 48px 0; }
+  :root { --section-gap: 44px; }
   .logistics h2 { font-size: 28px; }
   .logistics__head { margin-bottom: 24px; gap: 20px; }
   .photo { flex-basis: 210px; height: 300px; }
@@ -410,7 +408,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   .viewer__nav { top: auto; bottom: 16px; }
   .viewer__nav--prev { left: calc(50% - 60px); }
   .viewer__nav--next { right: calc(50% - 60px); }
-  .makes { margin-top: 48px; padding: 44px 0 48px; }
   .makes h2 { font-size: 22px; width: 100%; }
   .makes__head { gap: 8px 20px; }
   .makes .see-all { margin-left: auto; }
@@ -428,7 +425,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   .site-search { order: 3; flex: 1 1 100%; margin: 0; }
   .header-pill { margin-left: auto; height: 36px; padding: 0 12px; font-size: 13px; }
   .header-pill + .header-pill { margin-left: 0; }
-  .hero { padding: 40px 0 32px; }
   .hero__inner { width: calc(100% - 32px); }
   .hero__lead { font-size: 16px; }
   .search-card { padding: 16px; margin-top: 24px; }
@@ -445,7 +441,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   .ratings li + li { border-left: 0; }
   .ratings li { justify-content: flex-start; width: 100%; }
   .ratings__name { width: 110px; text-align: left; }
-  .lot-section { margin-top: 44px; }
   .lot-section__head { flex-wrap: wrap; gap: 10px; }
   .lot-section h2 { font-size: 22px; }
   .rail-nav { display: none; }

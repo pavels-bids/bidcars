@@ -573,7 +573,7 @@
 
   function initGallery() {
     var photos = DATA.GALLERY, current = 0, byPointer = false;
-    var img = $('#viewer-img'), caption = $('#viewer-caption'), openAll = $('#gallery-open');
+    var img = $('#viewer-img'), caption = $('#viewer-caption');
     var url = function (i) { return DATA.GALLERY_BASE + photos[i][0]; };
     var label = function (i) { return photos[i][1] || 'BidCars logistics photo'; };
 
@@ -585,7 +585,6 @@
       }).join('') + '</div>';
     };
     strip.innerHTML = '<div class="slideshow__track">' + group(false) + group(true) + '</div>';
-    openAll.textContent = 'View all ' + photos.length + ' photos';
 
     function show(i) {
       current = (i + photos.length) % photos.length;
@@ -611,7 +610,6 @@
       byPointer = e.detail > 0;
       open(+b.getAttribute('data-photo'));
     });
-    openAll.addEventListener('click', function () { open(0); });
     viewer.addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (b && b.hasAttribute('data-step')) show(current + +b.getAttribute('data-step'));
