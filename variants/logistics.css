@@ -66,10 +66,8 @@ body { background: #fff; }
 .vd { background: rgb(var(--night)); color: #fff; padding-bottom: 72px; }
 .vd__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding: 80px 0 36px; }
 .vd h2 { font-size: 36px; max-width: 22ch; }
-.vd__rail { display: flex; gap: 16px; padding: 0 max(32px, calc((100% - 1570px) / 2)); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: max(32px, calc((100% - 1570px) / 2)); }
-.vd__rail::-webkit-scrollbar { display: none; }
-.vd__ph { position: relative; flex: 0 0 300px; height: 400px; margin: 0; border-radius: 18px; overflow: hidden; scroll-snap-align: start; }
-.vd__ph--wide { flex-basis: 400px; }
+.vd__rail { width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: 3fr 4fr 3fr 4fr 3fr; gap: 16px; }
+.vd__ph { position: relative; min-width: 0; height: 400px; margin: 0; border-radius: 18px; overflow: hidden; }
 .vd__ph figcaption { position: absolute; inset: auto 0 0 0; padding: 40px 16px 14px; background: linear-gradient(to top, rgba(var(--night), .86), rgba(var(--night), 0)); font-size: 14px; font-weight: 600; }
 .vd__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 40px !important; border-top: 1px solid rgba(255, 255, 255, .16); }
 .vd__steps li { display: flex; gap: 14px; padding: 24px 24px 0 0; }
@@ -79,6 +77,8 @@ body { background: #fff; }
 .vd__steps p { margin-top: 4px; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .66); }
 
 @media (max-width: 1100px) {
+  .vd__rail { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .vd__ph { height: 300px; }
   .v-label em { display: none; }
   .va__head, .vd__head { flex-direction: column; align-items: flex-start; }
   .va__steps, .vd__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
@@ -94,6 +94,7 @@ body { background: #fff; }
   .v h2 { font-size: 28px !important; }
   .va__steps, .vd__steps { grid-template-columns: 1fr; }
   .vc__photo--tall, .vc__step { grid-column: span 6; }
-  .vd__ph { flex-basis: 240px; height: 320px; }
+  .vd__rail { width: auto; margin: 0; display: flex; padding: 0 16px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; }
+  .vd__ph { flex: 0 0 240px; height: 320px; scroll-snap-align: start; }
   .vd__ph--wide { flex-basis: 300px; }
 }
