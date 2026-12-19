@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/hero-poster.jpg">
-  <link rel="stylesheet" href="css/styles.css?v=18">
-  <link rel="stylesheet" href="css/delivery-map.css?v=2">
+  <link rel="stylesheet" href="css/styles.css?v=19">
+  <link rel="stylesheet" href="css/delivery-map.css?v=3">
   <script type="importmap">{ "imports": { "three": "./map/vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -121,7 +121,16 @@
           </div>
         </form>
 
-        <ul class="ratings" aria-label="Customer ratings">
+        <ul class="ratings" aria-label="Deliveries and customer ratings">
+          <li class="ratings__stat">
+            <span class="reel" id="delivered" role="img" aria-label="4 463">4 463</span>
+            <span class="ratings__stat-label">vehicles delivered
+              <span class="since">
+                <button type="button" class="since__btn" id="delivered-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="delivered-menu"><span>in 2026</span><svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+                <span class="since__menu" id="delivered-menu" role="listbox" aria-label="Period" hidden></span>
+              </span>
+            </span>
+          </li>
           <li><span class="ratings__name">Facebook</span><span class="ratings__body"><span class="stars" role="img" aria-label="Rated 4.9 out of 5"></span><b>4.9</b><small>Based on 42 reviews</small></span></li>
           <li><span class="ratings__name">Google</span><span class="ratings__body"><span class="stars" role="img" aria-label="Rated 4.8 out of 5"></span><b>4.8</b><small>Based on 625 reviews</small></span></li>
           <li><span class="ratings__name">Opineo.pl</span><span class="ratings__body"><span class="stars" role="img" aria-label="Rated 5.0 out of 5"></span><b>5.0</b><small>Based on 203 reviews</small></span></li>
@@ -213,31 +222,11 @@
       </div>
     </section>
 
-    <dialog class="viewer" id="viewer" aria-label="Photo viewer">
-      <button type="button" class="viewer__close" data-close aria-label="Close photo viewer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <button type="button" class="viewer__nav viewer__nav--prev" data-step="-1" aria-label="Previous photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <figure class="viewer__figure"><img id="viewer-img" src="" alt=""><figcaption id="viewer-caption"></figcaption></figure>
-      <button type="button" class="viewer__nav viewer__nav--next" data-step="1" aria-label="Next photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    </dialog>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-proof">
-      <div class="footer-proof__lead">
-        <p class="eyebrow">Trusted by buyers</p>
-        <h2>Buyers across Europe trust BidCars</h2>
-        <dl class="footer-stats">
-          <div><dt>vehicles delivered in 2026</dt><dd data-tally="4463">4 463</dd></div>
-          <div><dt>customer reviews</dt><dd data-tally="870">870</dd></div>
-          <div><dt>countries with home delivery</dt><dd data-tally="9">9</dd></div>
-        </dl>
-        <p>Create a free account, set your budget and bid on Copart and IAAI lots today.</p>
-        <div class="footer-proof__actions">
-          <a class="btn btn--primary" href="https://bid.cars/en/signup">Start bidding</a>
-          <a class="btn btn--ghost" href="https://bid.cars/en/calculator">Transport calculator</a>
-        </div>
-      </div>
-      <ul class="proof" aria-label="Customer ratings">
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="closing__proof">
+        <h2 id="closing-title">Buyers across Europe trust BidCars</h2>
+        <p>870 reviews on three independent platforms.</p>
+        <ul class="proof" aria-label="Customer ratings">
           <li><a class="proof-card" href="https://bid.cars/opinie/facebook" target="_blank" rel="noopener" aria-label="Facebook: rated 4.9 out of 5, based on 42 reviews">
             <img src="https://bid.cars/img/upd/fblogo.png" alt="Facebook" height="30" loading="lazy">
             <span class="proof-card__score"><span class="stars" aria-hidden="true"></span><b>4.9</b></span>
@@ -253,34 +242,47 @@
             <span class="proof-card__score"><span class="stars" aria-hidden="true"></span><b>5.0</b></span>
             <span class="proof-card__n">Based on 203 reviews</span>
           </a></li>
-      </ul>
-    </div>
-
-    <div class="footer-blog">
-      <div class="footer-blog__head">
-        <h3>From the BidCars blog</h3>
-        <a class="see-all" href="https://bid.cars/en/blog">All articles<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </ul>
+        <div class="closing__actions">
+          <a class="btn btn--primary" href="https://bid.cars/en/signup">Start bidding</a>
+          <a class="btn btn--ghost" href="https://bid.cars/en/calculator">Transport calculator</a>
+        </div>
       </div>
-      <ul class="posts">
-          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-strony-z-autami" hreflang="pl">
-            <img src="https://bid.cars/images/blog/31/1.jpg" alt="" width="96" height="72" loading="lazy">
-            <span>American car listing sites: trusted places to find a car in the USA</span>
-          </a></li>
-          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-samochody-sportowe" hreflang="pl">
-            <img src="https://bid.cars/images/blog/30/1.jpg" alt="" width="96" height="72" loading="lazy">
-            <span>American sports cars worth importing: top 5</span>
-          </a></li>
-          <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-samochody-terenowe" hreflang="pl">
-            <img src="https://bid.cars/images/blog/29/1_1.jpg" alt="" width="96" height="72" loading="lazy">
-            <span>American off-road cars worth bringing over</span>
-          </a></li>
-          <li><a class="post" href="https://bid.cars/pl/blog/auto-z-usa-czy-auto-z-europy" hreflang="pl">
-            <img src="https://bid.cars/images/blog/28/1.jpg" alt="" width="96" height="72" loading="lazy">
-            <span>A car from the USA or from Europe: which to choose?</span>
-          </a></li>
-      </ul>
-    </div>
+      <div class="footer-blog">
+        <div class="footer-blog__head">
+          <h3>From the BidCars blog</h3>
+          <a class="see-all" href="https://bid.cars/en/blog">All articles<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <ul class="posts">
+            <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-strony-z-autami" hreflang="pl">
+              <img src="https://bid.cars/images/blog/31/1.jpg" alt="" width="96" height="72" loading="lazy">
+              <span>American car listing sites: trusted places to find a car in the USA</span>
+            </a></li>
+            <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-samochody-sportowe" hreflang="pl">
+              <img src="https://bid.cars/images/blog/30/1.jpg" alt="" width="96" height="72" loading="lazy">
+              <span>American sports cars worth importing: top 5</span>
+            </a></li>
+            <li><a class="post" href="https://bid.cars/pl/blog/amerykanskie-samochody-terenowe" hreflang="pl">
+              <img src="https://bid.cars/images/blog/29/1_1.jpg" alt="" width="96" height="72" loading="lazy">
+              <span>American off-road cars worth bringing over</span>
+            </a></li>
+            <li><a class="post" href="https://bid.cars/pl/blog/auto-z-usa-czy-auto-z-europy" hreflang="pl">
+              <img src="https://bid.cars/images/blog/28/1.jpg" alt="" width="96" height="72" loading="lazy">
+              <span>A car from the USA or from Europe: which to choose?</span>
+            </a></li>
+        </ul>
+      </div>
+    </section>
 
+    <dialog class="viewer" id="viewer" aria-label="Photo viewer">
+      <button type="button" class="viewer__close" data-close aria-label="Close photo viewer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" class="viewer__nav viewer__nav--prev" data-step="-1" aria-label="Previous photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <figure class="viewer__figure"><img id="viewer-img" src="" alt=""><figcaption id="viewer-caption"></figcaption></figure>
+      <button type="button" class="viewer__nav viewer__nav--next" data-step="1" aria-label="Next photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
     <div class="footer-main">
       <div class="footer-brand">
         <a class="logo" href="/" aria-label="BidCars home"><img src="assets/logo.svg" alt="BidCars" width="150" height="34" loading="lazy"></a>
@@ -365,8 +367,8 @@
     </div>
   </footer>
 
-  <script src="js/data.js?v=15" defer></script>
-  <script src="js/app.js?v=18" defer></script>
+  <script src="js/data.js?v=19" defer></script>
+  <script src="js/app.js?v=19" defer></script>
   <script type="module">
     /* The 3D delivery map is heavy, so it is only downloaded when the visitor scrolls near it. */
     const el = document.getElementById('delivery-map');

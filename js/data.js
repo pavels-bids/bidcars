@@ -164,5 +164,13 @@ window.BIDCARS_DATA = (function () {
     { id: 'buynow', title: 'Buy Now Inventory', count: '36 023', lots: ['monte', 'mclaren', 'flhx', 'm3', 'urus', 'flsl'] }
   ];
 
-  return { TOTAL: '129 376', MAKE_LOGO_BASE: MAKE_LOGO_BASE, MAKE_LOGOS: MAKE_LOGOS, MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, GALLERY_BASE: GALLERY_BASE, GALLERY: GALLERY, POPULAR_MAKES: POPULAR_MAKES, FEATURED_MAKES: FEATURED_MAKES, GENERATIONS: GENERATIONS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
+  /* Vehicles delivered, shown in the hero counter. Only the 2026 figure is real; the other periods are SAMPLE numbers to replace. */
+  var DELIVERED = [
+    { id: '2026', label: 'in 2026', n: 4463 },
+    { id: '2025', label: 'in 2025', n: 3912 },
+    { id: '2024', label: 'in 2024', n: 3187 },
+    { id: 'all', label: 'all time', n: 14850 }
+  ];
+
+  return { DELIVERED: DELIVERED, TOTAL: '129 376', MAKE_LOGO_BASE: MAKE_LOGO_BASE, MAKE_LOGOS: MAKE_LOGOS, MAKES: MAKES, POPULAR: POPULAR, MODELS: MODELS, GALLERY_BASE: GALLERY_BASE, GALLERY: GALLERY, POPULAR_MAKES: POPULAR_MAKES, FEATURED_MAKES: FEATURED_MAKES, GENERATIONS: GENERATIONS, VEHICLE_TYPES: VEHICLE_TYPES, MORE_TYPES: MORE_TYPES, RECENT: RECENT, LOTS: LOTS, SECTIONS: SECTIONS };
 })();

@@ -569,41 +569,62 @@
      Logistics gallery and photo viewer
      ===================================================================== */
   var strip = $('#gallery-strip'), viewer = $('#viewer');
-  /* ---- counters: numbers count up once, when they first come on screen ---- */
-  var spaced = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); };
-  function countUp(el, to, paint) {
-    paint = paint || function (v) { el.textContent = spaced(v); };
-    paint(to);
-    if (!('IntersectionObserver' in window) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    var io = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return; io.disconnect();
-      var t0 = performance.now(), dur = 1400;
-      (function step(now) { var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); paint(to * e); if (k < 1) requestAnimationFrame(step); })(t0);
-    }, { threshold: 0.4 });
-    io.observe(el);
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-tally]'), function (el) { countUp(el, +el.getAttribute('data-tally')); });
-
-  /* ---- hero counter: vehicles delivered. Placement "a" is live; ?counter=b|c|d shows the alternatives, ?counter=off hides it ---- */
-  (function () {
-    var D = { n: 4463, year: 2026 }, hero = document.querySelector('.hero__inner'); if (!hero) return;
-    var v = (/[?&]counter=([a-d]|off)/.exec(location.search) || [])[1] || 'a', el, num;
-    var mk = function (tag, cls, html) { var e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
-    if (v === 'a') { /* first cell of the ratings row */
-      el = mk('li', 'ratings__stat', '<b class="tally"></b><small>vehicles delivered<br>in ' + D.year + '</small>');
-      var r = hero.querySelector('.ratings'); r.insertBefore(el, r.firstChild); num = el.querySelector('b');
-    } else if (v === 'b') { /* live badge in front of the tags above the headline */
-      el = mk('li', 'is-count', '<span><span class="tally"></span> vehicles delivered in ' + D.year + '</span>');
-      var t = hero.querySelector('.hero__tags'); t.insertBefore(el, t.firstChild); num = el.querySelector('.tally');
-    } else if (v === 'c') { /* three key figures between the buttons and the search */
-      el = mk('ul', 'hero__stats', '<li><b class="tally"></b><small>vehicles delivered in ' + D.year + '</small></li><li><b>' + ((window.BIDCARS_DATA || {}).TOTAL || '129 376') + '</b><small>lots on auction now</small></li><li><b>870</b><small>customer reviews</small></li>');
-      hero.querySelector('.hero__cta').after(el); num = el.querySelector('.tally');
-    } else if (v === 'd') { /* odometer under the lead */
-      el = mk('p', 'hero__odo', '<span class="odo" role="img" aria-label="' + spaced(D.n) + '"></span><span>vehicles delivered to European driveways in ' + D.year + '</span>');
-      hero.querySelector('.hero__lead').after(el); var odo = el.querySelector('.odo'), len = String(D.n).length;
-      countUp(odo, D.n, function (x) { var s = ('000000' + Math.round(x)).slice(-len), out = ''; for (var i = 0; i < len; i++) { if (i && (len - i) % 3 === 0) out += '<i class="gap"></i>'; out += '<i>' + s[i] + '</i>'; } odo.innerHTML = out; });
+  /* ---- rolling counter: every digit is a reel that rolls down into place, like a mechanical counter ----
+     reel.set(4463) rolls from the number shown before. { spin: true } gives each digit a full extra turn (first appearance). */
+  function makeReel(el) {
+    var shown = '', still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var spaced = function (s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); };
+    function set(value, opt) {
+      var to = String(Math.round(value)), from = shown, spin = opt && opt.spin;
+      shown = to; el.setAttribute('aria-label', spaced(to));
+      if (still || !el.animate) { el.textContent = spaced(to); return; }
+      while (from.length < to.length) from = ' ' + from;
+      from = from.slice(from.length - to.length);
+      el.textContent = '';
+      for (var i = 0; i < to.length; i++) {
+        if (i && (to.length - i) % 3 === 0) el.appendChild(document.createElement('i')).className = 'reel__gap';
+        var slot = el.appendChild(document.createElement('span')), strip = slot.appendChild(document.createElement('span'));
+        slot.className = 'reel__slot'; strip.className = 'reel__strip';
+        var t = +to[i], isNew = from[i] === ' ', f = isNew ? 0 : +from[i];
+        var steps = (t - f + 10) % 10; if (spin) steps += 10; else if (!steps && isNew) steps = 10;
+        /* top of the strip is the final digit, the bottom is the one shown now; the strip slides down, so the numbers count up */
+        for (var k = 0; k <= steps; k++) strip.appendChild(document.createElement('b')).textContent = (t - k + 100) % 10;
+        if (!steps) continue;
+        var a = strip.animate([{ transform: 'translateY(' + (-steps / (steps + 1) * 100) + '%)' }, { transform: 'translateY(0)' }],
+          { duration: 1100 + steps * 55, delay: i * 90, easing: 'cubic-bezier(.2, .9, .25, 1)', fill: 'both' });
+        if (isNew) slot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: i * 90, fill: 'both' });
+        a.onfinish = (function (strip, t) { return function () { if (strip.isConnected) { strip.textContent = ''; strip.appendChild(document.createElement('b')).textContent = t; } }; })(strip, t);
+      }
     }
-    if (num) countUp(num, D.n);
+    return { set: set };
+  }
+
+  /* ---- hero counter: vehicles delivered, with a period picker ---- */
+  (function () {
+    var el = document.getElementById('delivered'), btn = document.getElementById('delivered-btn'), menu = document.getElementById('delivered-menu'), list = DATA.DELIVERED;
+    if (!el || !btn || !menu || !list || !list.length) return;
+    var reel = makeReel(el), current = list[0], started = false;
+    var paint = function () {
+      btn.firstElementChild.textContent = current.label;
+      menu.innerHTML = list.map(function (p) { return '<button type="button" role="option" data-period="' + esc(p.id) + '" aria-selected="' + (p === current) + '">' + esc(p.label.replace(/^in /, '')) + '</button>'; }).join('');
+    };
+    var open = function (on) { menu.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on) { var s = menu.querySelector('[aria-selected="true"]'); if (s) s.focus(); } };
+    paint();
+    btn.addEventListener('click', function () { open(menu.hidden); });
+    menu.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-period]'); if (!b) return;
+      current = list.filter(function (p) { return p.id === b.getAttribute('data-period'); })[0] || current;
+      paint(); open(false); btn.focus(); reel.set(current.n);
+    });
+    menu.addEventListener('keydown', function (e) {
+      var items = Array.prototype.slice.call(menu.children), i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); } });
+    document.addEventListener('click', function (e) { if (!menu.hidden && !e.target.closest('.since')) open(false); });
+    /* the first roll starts when the counter comes on screen */
+    var start = function () { if (!started) { started = true; reel.set(current.n, { spin: true }); } };
+    if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); start(); } }, { threshold: 0.6 }); io.observe(el); } else start();
   })();
 
   /* footer: show the visitor's own time zone, e.g. "(UTC+01:00) Europe/Warsaw" */
