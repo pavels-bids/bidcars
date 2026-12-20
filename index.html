@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#36414F">
   <title>BidCars: buying and shipping American automobiles</title>
   <meta name="description" content="Bid on Copart and IAAI vehicles online. BidCars handles shipping, customs clearance and home delivery.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/hero-poster.jpg">
-  <link rel="stylesheet" href="css/styles.css?v=19">
-  <link rel="stylesheet" href="css/delivery-map.css?v=3">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/lato-latin-400-normal.woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/hero-poster-900.webp" media="(max-width: 700px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/hero-poster-1920.webp" media="(min-width: 701px)" fetchpriority="high">
+  <link rel="stylesheet" href="css/styles.css?v=21">
+  <link rel="stylesheet" href="css/delivery-map.css?v=4">
   <script type="importmap">{ "imports": { "three": "./map/vendor/three.module.min.js" } }</script>
 </head>
 <body>
@@ -19,7 +20,14 @@
   <header class="site-header">
     <div class="header-bar">
       <a class="logo" href="/" aria-label="BidCars home"><img src="assets/logo.svg" alt="BidCars" width="132" height="30"></a>
-      <form class="site-search" role="search" action="#" onsubmit="return false">
+      <button type="button" class="header-icon" id="search-toggle" aria-label="Search the site" aria-expanded="false" aria-controls="site-search">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg>
+      </button>
+      <button type="button" class="header-icon" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+        <svg aria-hidden="true" class="icon-menu" width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg aria-hidden="true" class="icon-close" width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <form class="site-search" id="site-search" role="search" action="#" onsubmit="return false">
         <button type="button" class="site-search__scope">Current
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
         </button>
@@ -38,7 +46,11 @@
         <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
       </a>
     </div>
-    <nav class="header-nav" aria-label="Main">
+    <nav class="header-nav" id="site-menu" aria-label="Main">
+      <a href="https://bid.cars/en/login" class="header-nav__only-phone">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>My account</a>
+      <a href="#" class="header-nav__only-phone">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/></svg>Buying power: $10,000/$10,000</a>
       <a href="#" class="has-sep">Search &amp; Bid <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
       <a href="#">Delivery Times</a>
       <a href="#">How it works <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
@@ -57,8 +69,8 @@
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
-      <video class="hero__bg" autoplay muted loop playsinline preload="metadata" poster="assets/hero-poster.jpg" aria-hidden="true">
-        <source src="https://pub-fa5cbb1acf2a489a942bb9af37eaafe2.r2.dev/1216%281%29.mp4" type="video/mp4">
+      <!-- The still image is the hero background (CSS). The video is attached by js/app.js after the page has loaded. -->
+      <video class="hero__bg" muted loop playsinline preload="none" aria-hidden="true" data-src="https://pub-fa5cbb1acf2a489a942bb9af37eaafe2.r2.dev/1216%281%29.mp4">
       </video>
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__fade" aria-hidden="true"></div>
@@ -77,7 +89,7 @@
         <!-- Search card: enhanced by js/app.js -->
         <form class="search-card" id="search" action="#" autocomplete="off" aria-label="Vehicle search">
           <div class="search-card__top">
-            <div class="type-tabs" id="type-tabs"></div>
+            <div class="type-tabs" id="type-tabs"><button type="button" class="tab" data-type="auto" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 16v-3.500l2.2-4.600A2 2 0 0 1 7 7h10a2 2 0 0 1 1.8 1.100L21 12.500V16"></path><path d="M3 13h18"></path><circle cx="7.5" cy="16.5" r="1.8"></circle><circle cx="16.5" cy="16.5" r="1.8"></circle></svg>Automobile</button><button type="button" class="tab" data-type="moto" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5.5" cy="16" r="3"></circle><circle cx="18.5" cy="16" r="3"></circle><path d="M5.5 16l4-6h5l4 6"></path><path d="M14 6h3l1.5 4"></path></svg>Motorcycle</button><button type="button" class="tab" data-type="atv" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="16.5" r="2.5"></circle><circle cx="18" cy="16.5" r="2.5"></circle><path d="M3.5 13h17M7 13l2-4h6l2 4M11 9V6h3"></path></svg>ATV</button><div class="more"><button type="button" class="tab" data-more="" aria-haspopup="true" aria-expanded="false" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"></circle><circle cx="12" cy="12" r="1.2"></circle><circle cx="19" cy="12" r="1.2"></circle></svg>More<svg aria-hidden="true" viewBox="0 0 24 24" class="tab__chev"><path d="M6 9l6 6 6-6"></path></svg></button></div></div>
             <div class="search-card__filters">
               <label class="check check--copart"><input type="checkbox" name="copart" checked><span class="check__box" aria-hidden="true"></span>Copart</label>
               <label class="check check--iaai"><input type="checkbox" name="iaai" checked><span class="check__box" aria-hidden="true"></span>IAAI</label>
@@ -116,14 +128,14 @@
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.700L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
               Recent searches
             </span>
-            <div class="recent__strip" id="recent" tabindex="0" aria-label="Recent searches"></div>
+            <div class="recent__strip" id="recent" tabindex="0" aria-label="Recent searches"><button type="button" class="chip" data-recent="0"><span class="make-logo make-logo--26" aria-hidden="true">PO</span>Porsche 911<small>2012 – 2019 · 991</small></button><button type="button" class="chip" data-recent="1"><span class="make-logo make-logo--26" aria-hidden="true">BM</span>BMW X5<small>2019 – 2023</small></button><button type="button" class="chip" data-recent="2"><span class="make-logo make-logo--26" aria-hidden="true">LA</span>Land Rover Range Rover Sport<small>2020 and newer</small></button><button type="button" class="chip" data-recent="3"><span class="make-logo make-logo--26" aria-hidden="true">FO</span>Ford Mustang<small>2015 – 2020</small></button></div>
             <a class="recent__adv" href="#">Advanced search</a>
           </div>
         </form>
 
         <ul class="ratings" aria-label="Deliveries and customer ratings">
           <li class="ratings__stat">
-            <span class="reel" id="delivered" role="img" aria-label="4 463">4 463</span>
+            <span class="reel" id="delivered" role="img" aria-label="4 463" data-value="4463"><span class="reel__slot"><span class="reel__strip"><b>4</b></span></span><i class="reel__gap"></i><span class="reel__slot"><span class="reel__strip"><b>4</b></span></span><span class="reel__slot"><span class="reel__strip"><b>6</b></span></span><span class="reel__slot"><span class="reel__strip"><b>3</b></span></span></span>
             <span class="ratings__stat-label">vehicles delivered
               <span class="since">
                 <button type="button" class="since__btn" id="delivered-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="delivered-menu"><span>in 2026</span><svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -214,10 +226,10 @@
 
     <section class="delivery" id="delivery" aria-label="Delivery and pickup options">
       <div class="delivery__inner" id="delivery-map" data-delivery-map>
-        <div class="delivery__fallback">
-          <h2>Delivery &amp; pickup options</h2>
-          <p><strong>Home delivery to your doorstep</strong> is available in Poland, Austria, Belgium, the Czech Republic, Denmark, Germany, Luxemburg, the Netherlands and Slovakia.</p>
-          <p><strong>The rest of the EU:</strong> in-person pickup from Rotterdam (NL), Bremerhaven (DE), Gdynia (PL), Klaipeda (LT), or from Poznań and Katowice (PL) for an extra charge.</p>
+        <!-- Same layout as the live map, so nothing moves when map/delivery-map.js takes over. -->
+        <div class="st-frame st-frame--fixed">
+          <aside class="st-info"><h2>Delivery &amp; pickup options</h2><p class="st-sub"><i class="sw sw--home"></i>Home delivery to your doorstep available in:</p><ul class="st-list st-list--home"><li><button type="button" data-country="Poland" aria-pressed="false">Poland</button></li><li><button type="button" data-country="Austria" aria-pressed="false">Austria</button></li><li><button type="button" data-country="Belgium" aria-pressed="false">Belgium</button></li><li><button type="button" data-country="Czechia" aria-pressed="false">Czech Republic</button></li><li><button type="button" data-country="Denmark" aria-pressed="false">Denmark</button></li><li><button type="button" data-country="Germany" aria-pressed="false">Germany</button></li><li><button type="button" data-country="Luxembourg" aria-pressed="false">Luxemburg</button></li><li><button type="button" data-country="Netherlands" aria-pressed="false">Netherlands</button></li><li><button type="button" data-country="Slovakia" aria-pressed="false">Slovakia</button></li></ul><p class="st-sub"><i class="sw sw--eu"></i>The rest of the EU: in-person pickup from:</p><ul class="st-list st-list--pick"><li><button type="button" data-place="Rotterdam, NL" aria-pressed="false"><i class="sw sw--port"></i>Rotterdam, NL</button></li><li><button type="button" data-place="Bremerhaven, DE" aria-pressed="false"><i class="sw sw--port"></i>Bremerhaven, DE</button></li><li><button type="button" data-place="Gdynia, PL" aria-pressed="false"><i class="sw sw--port"></i>Gdynia, PL</button></li><li><button type="button" data-place="Klaipeda, LT" aria-pressed="false"><i class="sw sw--port"></i>Klaipeda, LT</button></li><li><button type="button" data-place="Poznań, PL" aria-pressed="false"><i class="sw sw--hub"></i>Poznań, PL <small>(extra charge)</small></button></li><li><button type="button" data-place="Katowice, PL" aria-pressed="false"><i class="sw sw--hub"></i>Katowice, PL <small>(extra charge)</small></button></li></ul><p class="st-hint">Pick a country or a port to see its routes. Drag the map to turn it.</p></aside>
+          <div class="st-stage st-stage--wait" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -368,7 +380,7 @@
   </footer>
 
   <script src="js/data.js?v=19" defer></script>
-  <script src="js/app.js?v=19" defer></script>
+  <script src="js/app.js?v=21" defer></script>
   <script type="module">
     /* The 3D delivery map is heavy, so it is only downloaded when the visitor scrolls near it. */
     const el = document.getElementById('delivery-map');

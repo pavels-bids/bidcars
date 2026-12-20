@@ -572,7 +572,7 @@
   /* ---- rolling counter: every digit is a reel that rolls down into place, like a mechanical counter ----
      reel.set(4463) rolls from the number shown before. { spin: true } gives each digit a full extra turn (first appearance). */
   function makeReel(el) {
-    var shown = '', still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var shown = el.getAttribute('data-value') || '', still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var spaced = function (s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); };
     function set(value, opt) {
       var to = String(Math.round(value)), from = shown, spin = opt && opt.spin;
@@ -627,6 +627,26 @@
     if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); start(); } }, { threshold: 0.6 }); io.observe(el); } else start();
   })();
 
+  /* ---- phone header: the menu opens full screen, the site search opens under the bar ---- */
+  (function () {
+    var head = $('.site-header'), menuBtn = document.getElementById('menu-toggle'), searchBtn = document.getElementById('search-toggle');
+    if (!head || !menuBtn || !searchBtn) return;
+    var set = function (menu, search) {
+      head.classList.toggle('is-menu', menu); head.classList.toggle('is-search', search);
+      menuBtn.setAttribute('aria-expanded', String(menu)); searchBtn.setAttribute('aria-expanded', String(search));
+      menuBtn.setAttribute('aria-label', menu ? 'Close menu' : 'Menu');
+      document.documentElement.classList.toggle('is-locked', menu);
+    };
+    menuBtn.addEventListener('click', function () { set(!head.classList.contains('is-menu'), false); });
+    searchBtn.addEventListener('click', function () {
+      var on = !head.classList.contains('is-search'); set(false, on);
+      if (on) { var q = $('.site-search input'); if (q) q.focus(); }
+    });
+    document.getElementById('site-menu').addEventListener('click', function (e) { if (e.target.closest('a')) set(false, false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (head.classList.contains('is-menu') || head.classList.contains('is-search'))) { set(false, false); menuBtn.focus(); } });
+    window.addEventListener('resize', function () { if (window.innerWidth > 760 && head.classList.contains('is-menu')) set(false, false); });
+  })();
+
   /* footer: show the visitor's own time zone, e.g. "(UTC+01:00) Europe/Warsaw" */
   var tzBtn = document.getElementById('footer-tz');
   if (tzBtn) {
@@ -650,7 +670,7 @@
     var group = function (copy) {
       return '<div class="slideshow__group"' + (copy ? ' aria-hidden="true"' : '') + '>' + photos.map(function (p, i) {
         return '<button type="button" class="photo" data-photo="' + i + '"' + (copy ? ' tabindex="-1"' : ' aria-label="Open photo: ' + esc(label(i)) + '"') + '>' +
-          '<img src="' + esc(url(i)) + '" alt="" decoding="async">' + (p[1] ? '<span class="photo__cap">' + esc(p[1]) + '</span>' : '') + '</button>';
+          '<img src="' + esc(url(i)) + '" alt="" loading="lazy" decoding="async">' + (p[1] ? '<span class="photo__cap">' + esc(p[1]) + '</span>' : '') + '</button>';
       }).join('') + '</div>';
     };
     strip.innerHTML = '<div class="slideshow__track">' + group(false) + group(true) + '</div>';
@@ -690,10 +710,21 @@
     });
   }
 
-  /* The hero video is decorative: keep it paused for people who prefer reduced motion. */
+  /* The hero video is decorative and heavy (126 MB), so it never competes with the first render. The still image is the
+     hero; the video is attached on the visitor's first mouse move, scroll or key press, and only on screens wider than a
+     phone. It is skipped for reduced motion, data saving and slow connections. */
   var video = $('.hero__bg');
-  if (video && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    video.removeAttribute('autoplay');
-    video.pause();
+  if (video && video.getAttribute('data-src')) {
+    var conn = navigator.connection || {};
+    var skip = (window.matchMedia && (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(max-width: 760px)').matches)) || conn.saveData || /(^|-)[23]g$/.test(conn.effectiveType || '');
+    var attached = false, evs = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'];
+    var attach = function () {
+      if (attached) return; attached = true;
+      evs.forEach(function (n) { window.removeEventListener(n, attach); });
+      video.addEventListener('playing', function () { video.classList.add('is-playing'); }, { once: true });
+      video.src = video.getAttribute('data-src');
+      var p = video.play(); if (p && p.catch) p.catch(function () { /* autoplay refused: the still image stays */ });
+    };
+    if (!skip) evs.forEach(function (n) { window.addEventListener(n, attach, { passive: true }); });
   }
 })();
