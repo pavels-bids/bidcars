@@ -63,6 +63,14 @@
       render();
       return;
     }
+    var go = e.target.closest('[data-goto]');
+    if (go) {
+      e.preventDefault();
+      var where = go.getAttribute('data-goto');
+      if (where === 'vin') document.getElementById('dane-fabryczne').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else if (where === 'sticker') window.open('img/sticker3.png', '_blank', 'noopener');
+      return;
+    }
     var link = e.target.closest('a[href="#"]');
     if (link) e.preventDefault();
   });
