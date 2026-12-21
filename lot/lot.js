@@ -12,7 +12,7 @@
     return { rows: $$('li[data-row]', count.closest('h4').parentNode), empty: $('[data-if="c' + i + '.empty"]'), count: count };
   });
   var codes = $$('li[data-code]');
-  var tabs = $$('[data-act="view"]');
+  var tabs = $$('[data-act="view"]').filter(function (t) { return t.querySelector('[data-b]'); });
 
   function has(li, q) { return !q || li.textContent.toLowerCase().indexOf(q) !== -1; }
 
