@@ -2,23 +2,17 @@
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var state = { q: '', open: {}, tech: false, steps: false, faq: false };
+  var state = { q: '', all: false, tech: true, steps: false, faq: false };
   var LIMIT = 6;
+  var SUMMARY = $('[data-b="summary"]').textContent, TECH_SUMMARY = $('[data-b="techSummary"]').textContent;
 
   var cats = [0, 1, 2, 3].map(function (i) {
-    var btn = $('[data-act="cat"][data-i="' + i + '"]');
-    var more = btn.closest('[data-if]');
-    var card = more.parentNode;
-    return {
-      rows: $$('li[data-row]', card),
-      more: more,
-      empty: $('[data-if="c' + i + '.empty"]'),
-      count: $('[data-b="c' + i + '.count"]'),
-      label: $('[data-b="c' + i + '.more"]'),
-      chev: btn.querySelector('svg'),
-      btn: btn
-    };
+    var count = $('[data-b="c' + i + '.count"]');
+    return { rows: $$('li[data-row]', count.closest('h4').parentNode), empty: $('[data-if="c' + i + '.empty"]'), count: count };
   });
+  var codes = $$('li[data-code]');
+
+  function has(li, q) { return !q || li.textContent.toLowerCase().indexOf(q) !== -1; }
 
   function bar(name, on) {
     var b = $('[data-act="' + name + '"]');
@@ -29,23 +23,29 @@
   }
 
   function render() {
-    var q = state.q.toLowerCase().trim(), total = 0;
-    cats.forEach(function (c, i) {
-      var hits = c.rows.filter(function (li) { return !q || li.textContent.toLowerCase().indexOf(q) !== -1; });
-      var expanded = !!state.open[i] || !!q;
-      c.rows.forEach(function (li) { li.hidden = true; });
-      hits.forEach(function (li, n) { li.hidden = !expanded && n >= LIMIT; });
-      total += hits.length;
-      c.count.textContent = hits.length;
-      c.empty.hidden = hits.length !== 0;
-      c.more.hidden = !!q || hits.length <= LIMIT;
-      c.label.textContent = state.open[i] ? 'Zwiń' : 'Pokaż jeszcze ' + (hits.length - LIMIT);
-      c.btn.setAttribute('aria-expanded', state.open[i] ? 'true' : 'false');
-      if (c.chev) c.chev.style.transform = state.open[i] ? 'rotate(180deg)' : '';
+    var q = state.q.toLowerCase().trim(), total = 0, found = 0;
+    cats.forEach(function (c) {
+      var n = 0;
+      c.rows.forEach(function (li) {
+        var hit = has(li, q);
+        li.hidden = !hit || (!state.all && !q && n >= LIMIT);
+        if (hit) n++;
+      });
+      total += n;
+      c.count.textContent = n;
+      c.empty.hidden = n !== 0;
     });
-    $('[data-b="summary"]').textContent = q ? 'Znaleziono: ' + total : '39 pozycji w 4 kategoriach';
+    codes.forEach(function (li) { var hit = has(li, q); li.hidden = !hit; if (hit) found++; });
+    $('[data-b="summary"]').textContent = q ? 'Znaleziono: ' + total : SUMMARY;
+    $('[data-b="techSummary"]').textContent = q ? 'Znaleziono: ' + found : TECH_SUMMARY;
+    $('[data-if="showAllBtn"]').hidden = !!q;
+    $('[data-b="allLabel"]').textContent = state.all ? 'Zwiń wyposażenie' : 'Pokaż całe wyposażenie (39)';
+    $('[data-rot="all"]').style.transform = 'rotate(' + (state.all ? 180 : 0) + 'deg)';
+    $('[data-act="all"]').setAttribute('aria-expanded', state.all ? 'true' : 'false');
     $('[data-if="techOpen"]').hidden = !state.tech;
-    $('[data-b="techLabel"]').textContent = state.tech ? 'Ukryj kody techniczne' : 'Pokaż wszystkie 61';
+    $('[data-if="techEmpty"]').hidden = found !== 0;
+    $('[data-b="techLabel"]').textContent = state.tech ? 'Ukryj' : 'Pokaż';
+    $('[data-rot="tech"]').style.transform = 'rotate(' + (state.tech ? 180 : 0) + 'deg)';
     $('[data-act="tech"]').setAttribute('aria-expanded', state.tech ? 'true' : 'false');
     bar('steps', state.steps);
     bar('faq', state.faq);
@@ -55,7 +55,7 @@
     var el = e.target.closest('[data-act]');
     if (el) {
       var a = el.getAttribute('data-act');
-      if (a === 'cat') { var i = el.getAttribute('data-i'); state.open[i] = !state.open[i]; }
+      if (a === 'all') state.all = !state.all;
       else if (a === 'tech') state.tech = !state.tech;
       else if (a === 'steps') { state.steps = !state.steps; state.faq = false; }
       else if (a === 'faq') { state.faq = !state.faq; state.steps = false; }
