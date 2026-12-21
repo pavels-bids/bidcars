@@ -85,9 +85,7 @@
       return;
     }
     if (a === 'fact') {
-      state.fact = +el.getAttribute('data-i');
-      slider.scrollTo({ left: slider.children[state.fact].offsetLeft - slider.children[0].offsetLeft, behavior: 'smooth' });
-      renderFacts();
+      goFact(+el.getAttribute('data-i'));
       return;
     }
     if (a === 'all') state.all = !state.all;
@@ -96,17 +94,62 @@
     render();
   });
 
+  // Facts slider: swipe by finger (native scroll), drag by mouse, chips and dots.
+  var target = -1, lockTimer = 0;
+  function step() { return slider.children[1].offsetLeft - slider.children[0].offsetLeft; }
+  function nearest() { return Math.max(0, Math.min(slider.children.length - 1, Math.round(slider.scrollLeft / step()))); }
+  function unlock() { target = -1; clearTimeout(lockTimer); }
+  function goFact(i) {
+    state.fact = i;
+    renderFacts();
+    target = i;                       // ignore positions passed on the way there
+    clearTimeout(lockTimer);
+    lockTimer = setTimeout(unlock, 900);
+    slider.scrollTo({ left: i * step(), behavior: 'smooth' });
+  }
+
   var ticking = false;
   slider.addEventListener('scroll', function () {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () {
       ticking = false;
-      var step = slider.children[1].offsetLeft - slider.children[0].offsetLeft;
-      var i = Math.max(0, Math.min(slider.children.length - 1, Math.round(slider.scrollLeft / step)));
+      var i = nearest();
+      if (target !== -1) { if (i === target && Math.abs(slider.scrollLeft - target * step()) < 2) unlock(); return; }
       if (i !== state.fact) { state.fact = i; renderFacts(); }
     });
   }, { passive: true });
+
+  var drag = null;
+  slider.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;   // touch and pen scroll natively
+    unlock();
+    drag = { x: e.clientX, left: slider.scrollLeft, moved: false };
+    slider.setPointerCapture(e.pointerId);
+    slider.style.scrollSnapType = 'none';
+    slider.style.cursor = 'grabbing';
+    slider.style.userSelect = 'none';
+  });
+  slider.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 3) drag.moved = true;
+    slider.scrollLeft = drag.left - dx;
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, from = Math.round(drag.left / step()), i = nearest();
+    if (i === from && Math.abs(dx) > 40) i = from + (dx < 0 ? 1 : -1);   // a short flick still turns the page
+    i = Math.max(0, Math.min(slider.children.length - 1, i));
+    drag = null;
+    slider.style.cursor = 'grab';
+    slider.style.userSelect = '';
+    goFact(i);
+    setTimeout(function () { if (target === -1) slider.style.scrollSnapType = 'x mandatory'; }, 950);
+  }
+  slider.addEventListener('pointerup', endDrag);
+  slider.addEventListener('pointercancel', endDrag);
+  if (window.matchMedia && window.matchMedia('(hover: hover)').matches) slider.style.cursor = 'grab';
 
   $('[data-act="search"]').addEventListener('input', function (e) { state.q = e.target.value; closeTips(); render(); });
   render();
